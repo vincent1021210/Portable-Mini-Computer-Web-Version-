@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portable Mini Computer — 網頁版</title>
+  <meta name="description" content="Lumina OS 樹莓派隨身系統的瀏覽器展示版。可在網頁中體驗桌面、檔案、日曆與設定。" />
+  <meta property="og:title" content="Portable Mini Computer Web Version" />
+  <meta property="og:description" content="在瀏覽器裡體驗樹莓派隨身迷你電腦桌面。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #5a6b7c;
+      --primary: #0060ab;
+      --primary-deep: #004883;
+      --bg: #edf2f7;
+      --font-d: "Outfit", system-ui, sans-serif;
+      --font-b: "Source Sans 3", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: var(--font-b); color: var(--ink);
+      display: grid; place-items: center;
+      background:
+        radial-gradient(800px 400px at 90% 0%, rgba(0,96,171,.18), transparent 55%),
+        radial-gradient(600px 360px at 0% 80%, rgba(0,104,119,.12), transparent 50%),
+        linear-gradient(165deg, #f4f7fb, var(--bg));
+      padding: 1.5rem;
+    }
+    .card {
+      width: min(520px, 100%);
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(21,32,43,.12);
+      border-radius: 20px;
+      padding: 2rem 1.75rem 1.75rem;
+      backdrop-filter: blur(10px);
+    }
+    .brand { font-family: var(--font-d); font-weight: 800; color: var(--primary-deep); margin: 0 0 .6rem; font-size: 1.35rem; }
+    h1 { font-family: var(--font-d); font-weight: 800; font-size: clamp(1.7rem, 5vw, 2.2rem); margin: 0 0 .75rem; letter-spacing: -.02em; line-height: 1.2; }
+    p { color: var(--muted); margin: 0 0 1.25rem; line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: .75rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none;
+      transition: transform .2s ease, background .2s;
+    }
+    a.btn:hover { transform: translateY(-2px); }
+    a.primary { background: var(--primary); color: #fff; box-shadow: 0 10px 24px rgba(0,96,171,.28); }
+    a.primary:hover { background: var(--primary-deep); }
+    a.ghost { color: var(--ink); background: rgba(255,255,255,.7); border: 1px solid rgba(21,32,43,.12); }
+    .note { margin-top: 1.25rem; font-size: .88rem; color: var(--muted); }
+    .note code { background: rgba(0,72,131,.08); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="brand">Portable Mini Computer</p>
+    <h1>樹莓派系統 · 網頁展示版</h1>
+    <p>在瀏覽器中體驗 Lumina OS 桌面：檔案、日曆、設定、天氣與快速面板。資料存在本機瀏覽器，無需樹莓派即可預覽。</p>
+    <div class="actions">
+      <a class="btn primary" href="desktop/index.html">進入桌面</a>
+      <a class="btn ghost" href="https://github.com/vincent1021210/Portable-mini-computer" target="_blank" rel="noopener">完整 USB 系統倉庫</a>
+    </div>
+    <p class="note">此為 <strong>Web Version</strong> 展示。實際 USB／樹莓派部署請使用主專案與 <code>pi3_setup.sh</code>。</p>
+  </main>
+</body>
+</html>

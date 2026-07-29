@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina OS 設定</title>
+<link rel="stylesheet" href="../shared/lumina.css?v=14">
+<link rel="stylesheet" href="../shared/settings.css?v=2">
+</head>
+<body class="settings-shell">
+<div class="home-bar"><a href="../desktop/index.html" target="_top">← 回到 Lumina 桌面主頁</a></div>
+
+<div class="set-window" id="win">
+  <header class="set-titlebar">
+    <div class="set-titlebar-title">
+      <span data-icon="settings" data-size="icon-sm"></span>
+      <span>Lumina OS 設定</span>
+    </div>
+    <div class="set-search">
+      <span data-icon="search" data-size="icon-sm"></span>
+      <input type="search" id="set-search" placeholder="尋找設定…" autocomplete="off">
+    </div>
+    <div class="set-titlebar-controls">
+      <button class="btn-icon" type="button" id="btn-min" title="最小化"><span data-icon="remove" data-size="icon-sm"></span></button>
+      <button class="btn-icon" type="button" id="btn-max" title="最大化"><span data-icon="maximize" data-size="icon-sm"></span></button>
+      <button class="btn-icon danger" type="button" id="btn-close" title="關閉"><span data-icon="close" data-size="icon-sm"></span></button>
+    </div>
+  </header>
+
+  <div class="set-body">
+    <aside class="set-nav">
+      <div class="set-user" data-goto="accounts" role="button" tabindex="0">
+        <div class="set-avatar" aria-hidden="true">辰</div>
+        <div>
+          <div class="set-user-name">陳宥辰</div>
+          <div class="set-user-mail">vincent1021210@gmail.com</div>
+        </div>
+      </div>
+      <nav>
+        <ul class="set-nav-list" id="nav-list">
+          <li><button type="button" class="set-nav-item active" data-section="home"><span data-icon="home" data-size="icon-sm"></span>首頁</button></li>
+          <li><button type="button" class="set-nav-item" data-section="system"><span data-icon="desktop_windows" data-size="icon-sm"></span>系統</button></li>
+          <li><button type="button" class="set-nav-item" data-section="bluetooth"><span data-icon="bluetooth" data-size="icon-sm"></span>藍牙與裝置</button></li>
+          <li><button type="button" class="set-nav-item" data-section="network"><span data-icon="wifi" data-size="icon-sm"></span>網路和網際網路</button></li>
+          <li><button type="button" class="set-nav-item" data-section="personalize"><span data-icon="image" data-size="icon-sm"></span>個人化</button></li>
+          <li><button type="button" class="set-nav-item" data-section="apps"><span data-icon="grid_view" data-size="icon-sm"></span>應用程式</button></li>
+          <li><button type="button" class="set-nav-item" data-section="accounts"><span data-icon="person" data-size="icon-sm"></span>帳戶</button></li>
+          <li><button type="button" class="set-nav-item" data-section="time"><span data-icon="today" data-size="icon-sm"></span>時間與語言</button></li>
+          <li><button type="button" class="set-nav-item" data-section="gaming"><span data-icon="monitoring" data-size="icon-sm"></span>遊戲</button></li>
+          <li><button type="button" class="set-nav-item" data-section="a11y"><span data-icon="accessibility" data-size="icon-sm"></span>協助工具</button></li>
+          <li><button type="button" class="set-nav-item" data-section="privacy"><span data-icon="lock" data-size="icon-sm"></span>隱私權與安全性</button></li>
+          <li><button type="button" class="set-nav-item" data-section="update"><span data-icon="refresh" data-size="icon-sm"></span>Lumina 更新</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="set-main" id="set-main">
+      <!-- ===== 首頁 ===== -->
+      <section class="set-page active" data-section="home">
+        <div class="set-home-top">
+          <div class="set-device-preview" id="home-preview" title="目前桌面預覽"></div>
+          <div class="set-device-info">
+            <h2 id="device-name">LUMINA-HUB</h2>
+            <div class="model" id="device-model">Lumina OS · 中樞主機</div>
+            <button type="button" class="set-link" id="btn-rename">重新命名</button>
+          </div>
+          <div class="set-status-pills">
+            <button type="button" class="set-pill" data-goto="network">
+              <span data-icon="wifi" data-size="icon-md"></span>
+              <div><strong id="home-wifi-name">vhome</strong><span id="home-wifi-sub">已連線，安全</span></div>
+            </button>
+            <button type="button" class="set-pill" data-goto="update">
+              <span data-icon="refresh" data-size="icon-md"></span>
+              <div><strong>Lumina 更新</strong><span id="home-update-sub">上次檢查：剛剛</span></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="set-home-cols">
+          <div>
+            <div class="set-card">
+              <div class="set-section-title" style="margin-top:0">建議的設定</div>
+              <p class="set-section-sub">最近和常用的設定</p>
+              <div class="set-list" style="box-shadow:none;border:0;margin:0">
+                <button type="button" class="set-list-row" data-detail="display" data-goto="system"><span data-icon="desktop_windows" data-size="icon-sm"></span><div class="grow"><div class="row-title">顯示器</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+                <button type="button" class="set-list-row" data-detail="sound" data-goto="system"><span data-icon="volume_up" data-size="icon-sm"></span><div class="grow"><div class="row-title">音效</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+                <button type="button" class="set-list-row" data-detail="power" data-goto="system"><span data-icon="battery_saver" data-size="icon-sm"></span><div class="grow"><div class="row-title">電源和電池</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+              </div>
+            </div>
+            <div class="set-card">
+              <div class="set-section-title" style="margin-top:0">個人化您的裝置</div>
+              <div class="theme-grid" id="home-themes">
+                <button type="button" class="theme-thumb theme-1 selected" data-theme="1" aria-label="主題 1"></button>
+                <button type="button" class="theme-thumb theme-2" data-theme="2" aria-label="主題 2"></button>
+                <button type="button" class="theme-thumb theme-3" data-theme="3" aria-label="主題 3"></button>
+                <button type="button" class="theme-thumb theme-4" data-theme="4" aria-label="主題 4"></button>
+                <button type="button" class="theme-thumb theme-5" data-theme="5" aria-label="主題 5"></button>
+                <button type="button" class="theme-thumb theme-6" data-theme="6" aria-label="主題 6"></button>
+              </div>
+              <div class="color-mode-row">
+                <span><span data-icon="light_mode" data-size="icon-sm"></span> 色彩模式</span>
+                <select id="color-mode">
+                  <option value="light" selected>淺色</option>
+                  <option value="dark">深色</option>
+                  <option value="system">系統</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="set-card">
+              <div class="set-section-title" style="margin-top:0">雲端儲存空間</div>
+              <div class="cloud-error">
+                <span data-icon="cloud_off" data-size="icon-md"></span>
+                <p>發生問題，因此我們無法載入您的儲存空間詳細資料。請稍候，然後再試一次。</p>
+              </div>
+              <button type="button" class="set-link" id="btn-retry-cloud" style="margin-top:10px">再試一次</button>
+            </div>
+            <div class="set-card">
+              <div class="set-section-title" style="margin-top:0">藍牙裝置</div>
+              <p class="set-section-sub">管理、新增及移除裝置</p>
+              <div class="set-toggle-row" style="margin-bottom:12px">
+                <button type="button" class="set-toggle on" id="home-bt-toggle" aria-label="藍牙"></button>
+                <div>
+                  <strong style="font-size:13px">藍牙</strong>
+                  <div style="font-size:12px;color:var(--set-muted)" id="home-bt-hint">可探索為 'LUMINA-HUB'</div>
+                </div>
+              </div>
+              <div class="bt-device-row">
+                <span data-icon="mouse" data-size="icon-sm"></span>
+                <div class="grow"><strong>LOGI M240</strong><span class="status ok">已連線</span></div>
+                <span class="bat-pct"><span data-icon="battery_full" data-size="icon-sm"></span>80%</span>
+              </div>
+              <div class="bt-device-row">
+                <span data-icon="headphones" data-size="icon-sm"></span>
+                <div class="grow"><strong>OPPO Enco Buds2</strong><span class="status">已配對</span></div>
+                <button type="button" class="btn-secondary" id="btn-connect-buds" style="padding:4px 10px;font-size:12px">連結</button>
+              </div>
+              <div class="bt-footer">
+                <button type="button" class="btn-ghost" data-goto="bluetooth">檢視所有裝置</button>
+                <button type="button" class="btn-primary" data-goto="bluetooth">＋ 新增裝置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 系統 ===== -->
+      <section class="set-page" data-section="system">
+        <div class="set-page-head">
+          <div>
+            <h1>系統</h1>
+            <p>管理您的顯示、音效、通知以及電池設定。</p>
+          </div>
+        </div>
+        <div class="set-grid-2 sys-top-cards">
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon accent" data-icon="desktop_windows" data-size="icon-md"></span>
+              <div class="grow">
+                <div class="card-title" id="sys-pc-name">Lumina Hub</div>
+                <div class="card-desc">此電腦</div>
+                <button type="button" class="set-link" id="btn-rename-2">重新命名</button>
+              </div>
+            </div>
+          </div>
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon accent" data-icon="cloud" data-size="icon-md"></span>
+              <div class="grow" style="flex:1">
+                <div class="card-title">Lumina 雲端</div>
+                <div class="card-desc">已備份</div>
+                <div class="storage-bar"><i style="width:65%"></i></div>
+                <div class="storage-label">650 GB / 1 TB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="detail-display" class="set-detail">
+          <h3>顯示器</h3>
+          <p>調整亮度（與桌面快速設定同步）。</p>
+          <div class="set-slider-row">
+            <span data-icon="light_mode" data-size="icon-sm"></span>
+            <input type="range" id="sys-brightness" min="30" max="100" value="85">
+            <span id="sys-brightness-val">85%</span>
+          </div>
+          <button type="button" class="btn-secondary" data-close-detail>完成</button>
+        </div>
+        <div id="detail-sound" class="set-detail">
+          <h3>音效</h3>
+          <p>調整主音量。</p>
+          <div class="set-slider-row">
+            <span data-icon="volume_up" data-size="icon-sm"></span>
+            <input type="range" id="sys-volume" min="0" max="100" value="70">
+            <span id="sys-volume-val">70%</span>
+          </div>
+          <button type="button" class="btn-secondary" data-close-detail>完成</button>
+        </div>
+        <div id="detail-power" class="set-detail">
+          <h3>電源與電池</h3>
+          <p>切換節能模式（示意）。</p>
+          <div class="set-toggle-row" style="margin-bottom:12px">
+            <button type="button" class="set-toggle on" id="sys-powersave"></button>
+            <div><strong style="font-size:14px">節能模式</strong><div style="font-size:12px;color:var(--set-muted)">降低背景活動以節省電力</div></div>
+          </div>
+          <button type="button" class="btn-secondary" data-close-detail>完成</button>
+        </div>
+
+        <div class="set-list">
+          <button type="button" class="set-list-row" data-open-detail="display"><span class="card-icon" data-icon="desktop_windows" data-size="icon-sm"></span><div class="grow"><div class="row-title">顯示器</div><div class="row-desc">螢幕亮度、色彩、HDR、顯示比例</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row" data-open-detail="sound"><span class="card-icon" data-icon="volume_up" data-size="icon-sm"></span><div class="grow"><div class="row-title">音效</div><div class="row-desc">音量、混音器、輸入／輸出裝置</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="notifications" data-size="icon-sm"></span><div class="grow"><div class="row-title">通知</div><div class="row-desc">來自應用程式與系統的警示</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="dark_mode" data-size="icon-sm"></span><div class="grow"><div class="row-title">專注輔助</div><div class="row-desc">勿擾模式、專注時段、排程</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row" data-open-detail="power"><span class="card-icon" data-icon="battery_saver" data-size="icon-sm"></span><div class="grow"><div class="row-title">電源與電池</div><div class="row-desc">睡眠模式、電池容量建議、電源模式</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="folder" data-size="icon-sm"></span><div class="grow"><div class="row-title">儲存空間</div><div class="row-desc">儲存空間感知、清理建議、磁碟管理</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="public" data-size="icon-sm"></span><div class="grow"><div class="row-title">近距離分享</div><div class="row-desc">與附近的裝置分享檔案、相片與連結</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="grid_view" data-size="icon-sm"></span><div class="grow"><div class="row-title">多工</div><div class="row-desc">貼齊視窗、桌面、多工檢視</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span class="card-icon" data-icon="checklist" data-size="icon-sm"></span><div class="grow"><div class="row-title">啟動</div><div class="row-desc">啟動狀態、訂閱、產品金鑰</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+      </section>
+
+      <!-- ===== 藍牙 ===== -->
+      <section class="set-page" data-section="bluetooth">
+        <div class="set-page-head">
+          <div>
+            <h1>藍牙與裝置</h1>
+            <p>管理您的無線裝置、周邊設備與配件</p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-add-device">＋ 新增裝置</button>
+        </div>
+        <div class="bt-banner">
+          <div class="bt-icon"><span data-icon="bluetooth" data-size="icon-lg"></span></div>
+          <div class="grow">
+            <strong>藍牙</strong>
+            <span id="bt-discover">目前可被探索為 'LUMINA-HUB'</span>
+          </div>
+          <button type="button" class="set-toggle on" id="bt-toggle" aria-label="藍牙開關"></button>
+        </div>
+        <div class="device-cards" id="device-cards">
+          <div class="device-card" data-device="mouse">
+            <button type="button" class="dc-more" title="更多">⋮</button>
+            <div class="dc-icon" data-icon="mouse" data-size="icon-lg"></div>
+            <h3>Lumina 精準滑鼠</h3>
+            <p>已連線 · 85% 電量</p>
+          </div>
+          <div class="device-card" data-device="keyboard">
+            <button type="button" class="dc-more" title="更多">⋮</button>
+            <div class="dc-icon" data-icon="keyboard" data-size="icon-lg"></div>
+            <h3>機械式鍵盤 104</h3>
+            <p>已配對</p>
+          </div>
+          <div class="device-card" data-device="headphones">
+            <button type="button" class="dc-more" title="更多">⋮</button>
+            <div class="dc-icon" data-icon="headphones" data-size="icon-lg"></div>
+            <h3>Lumina 工作室耳機</h3>
+            <p>通話中 · 12% 電量</p>
+          </div>
+        </div>
+        <div class="set-section-title" style="margin-top:4px">設定與功能</div>
+        <div class="set-list">
+          <button type="button" class="set-list-row"><span data-icon="public" data-size="icon-sm"></span><div class="grow"><div class="row-title">手機連結</div><div class="row-desc">在電腦上使用手機通知、通話與簡訊</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="description" data-size="icon-sm"></span><div class="grow"><div class="row-title">印表機與掃描器</div><div class="row-desc">管理連線的列印設備</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="volume_up" data-size="icon-sm"></span><div class="grow"><div class="row-title">裝置</div><div class="row-desc">音訊、螢幕、遊戲控制器等詳細設定</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="image" data-size="icon-sm"></span><div class="grow"><div class="row-title">攝影機</div><div class="row-desc">隱私、影像品質與效果</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+        <div class="set-grid-2">
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="mouse" data-size="icon-md"></span><div class="card-body"><div class="card-title">滑鼠</div><div class="card-desc">指標速度、捲動與按鍵</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="grid_view" data-size="icon-md"></span><div class="card-body"><div class="card-title">觸控板</div><div class="card-desc">手勢設定與靈敏度</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+        <div class="set-list">
+          <button type="button" class="set-list-row"><span data-icon="draft" data-size="icon-sm"></span><div class="grow"><div class="row-title">手寫筆與墨跡</div><div class="row-desc">手寫辨識與捷徑</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="play_arrow" data-size="icon-sm"></span><div class="grow"><div class="row-title">自動播放</div><div class="row-desc">卸除式媒體的預設行為</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="usb" data-size="icon-sm"></span><div class="grow"><div class="row-title">USB</div><div class="row-desc">連線通知與節能設定</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+      </section>
+
+      <!-- ===== 網路 ===== -->
+      <section class="set-page" data-section="network">
+        <div class="set-page-head">
+          <div>
+            <h1>網路和網際網路</h1>
+            <p>Wi‑Fi、乙太網路、VPN 與飛航模式</p>
+          </div>
+        </div>
+        <div class="net-hero">
+          <div class="net-status-card">
+            <div class="net-wifi-circle" id="net-circle">
+              <span data-icon="wifi" data-size="icon-lg"></span>
+            </div>
+            <div class="grow">
+              <p class="net-status-ok" id="net-status-text">已連線</p>
+              <p class="net-ssid" id="net-ssid">vhome</p>
+              <p class="net-secure" id="net-secure">專屬網路，受到保護</p>
+              <div class="net-speeds">
+                <span>↓ 下載 <strong id="net-down">—</strong> Mbps</span>
+                <span>↑ 上傳 <strong id="net-up">—</strong> Mbps</span>
+              </div>
+              <div class="net-actions">
+                <button type="button" class="btn-primary" id="btn-net-props">屬性</button>
+                <button type="button" class="btn-secondary" id="btn-net-disconnect">中斷連線</button>
+              </div>
+            </div>
+          </div>
+          <div class="data-usage">
+            <h3><span data-icon="monitoring" data-size="icon-sm"></span> 過去 30 天數據</h3>
+            <div class="big" id="data-total">142.8 GB</div>
+            <div class="data-bar"><i id="data-bar-fill"></i></div>
+            <ul>
+              <li><span id="data-wifi-name">vhome</span><span id="data-wifi-gb">142.8 GB</span></li>
+              <li><span>乙太網路</span><span>0 GB</span></li>
+            </ul>
+            <button type="button" class="set-link" id="btn-data-detail">使用量詳細資訊</button>
+          </div>
+        </div>
+
+        <div class="net-row" id="row-wifi">
+          <span class="card-icon" data-icon="wifi" data-size="icon-md"></span>
+          <div class="grow">
+            <div class="card-title">Wi‑Fi</div>
+            <div class="card-desc">連線、管理已知網路、計量付費連線</div>
+          </div>
+          <button type="button" class="set-toggle on" id="wifi-toggle" aria-label="Wi‑Fi"></button>
+          <span data-icon="chevron_right" data-size="icon-sm"></span>
+        </div>
+        <button type="button" class="net-row"><span class="card-icon" data-icon="settings" data-size="icon-md"></span><div class="grow"><div class="card-title">乙太網路</div><div class="card-desc">目前未連線</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        <button type="button" class="net-row"><span class="card-icon" data-icon="public" data-size="icon-md"></span><div class="grow"><div class="card-title">VPN</div><div class="card-desc">新增、連線、管理虛擬私人網路</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        <div class="net-row">
+          <span class="card-icon" data-icon="wifi" data-size="icon-md"></span>
+          <div class="grow"><div class="card-title">行動熱點</div><div class="card-desc">透過 Wi‑Fi 或藍牙共用您的網際網路連線</div></div>
+          <button type="button" class="set-toggle" id="hotspot-toggle" aria-label="行動熱點"></button>
+          <span data-icon="chevron_right" data-size="icon-sm"></span>
+        </div>
+        <div class="net-row">
+          <span class="card-icon" data-icon="flight" data-size="icon-md"></span>
+          <div class="grow"><div class="card-title">飛航模式</div><div class="card-desc">停止所有無線通訊，包含 Wi‑Fi、藍牙和行動網路</div></div>
+          <button type="button" class="set-toggle" id="airplane-toggle" aria-label="飛航模式"></button>
+          <span data-icon="chevron_right" data-size="icon-sm"></span>
+        </div>
+        <button type="button" class="net-row"><span class="card-icon" data-icon="settings" data-size="icon-md"></span><div class="grow"><div class="card-title">Proxy</div><div class="card-desc">適用於 Wi‑Fi 與乙太網路連線的 Proxy 伺服器</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+      </section>
+
+      <!-- ===== 個人化 ===== -->
+      <section class="set-page" data-section="personalize">
+        <div class="set-page-head">
+          <div>
+            <h1>個人化</h1>
+            <p>背景、色彩、佈景主題與工作列</p>
+          </div>
+        </div>
+        <div class="pers-hero">
+          <div class="pers-preview-card">
+            <div class="label">目前主題</div>
+            <div class="pers-preview-frame">
+              <div class="wallpaper theme-1" id="theme-preview"></div>
+              <div class="fake-win"></div>
+            </div>
+          </div>
+          <div>
+            <div class="set-section-title" style="margin-top:0">選取要套用的佈景主題</div>
+            <div class="theme-browse-row" id="theme-browse">
+              <button type="button" class="theme-chip theme-1 selected" data-theme="1"></button>
+              <button type="button" class="theme-chip theme-2" data-theme="2"></button>
+              <button type="button" class="theme-chip theme-3" data-theme="3"></button>
+              <button type="button" class="theme-chip theme-4" data-theme="4"></button>
+              <button type="button" class="theme-add" id="btn-browse-theme"><span data-icon="add" data-size="icon-sm"></span>瀏覽主題</button>
+            </div>
+          </div>
+        </div>
+        <div class="set-grid-2">
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="image" data-size="icon-md"></span><div class="card-body"><div class="card-title">背景</div><div class="card-desc">背景圖片、純色、投影片</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="light_mode" data-size="icon-md"></span><div class="card-body"><div class="card-title">色彩</div><div class="card-desc">強調色、透明度效果、色彩模式</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="layers" data-size="icon-md"></span><div class="card-body"><div class="card-title">佈景主題</div><div class="card-desc">安裝、建立、管理</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="lock" data-size="icon-md"></span><div class="card-body"><div class="card-title">鎖定畫面</div><div class="card-desc">鎖定畫面影像、小工具、狀態</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="keyboard" data-size="icon-md"></span><div class="card-body"><div class="card-title">觸控鍵盤</div><div class="card-desc">佈景主題、大小、個人化設定</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="home" data-size="icon-md"></span><div class="card-body"><div class="card-title">開始</div><div class="card-desc">最近使用的應用程式、推薦、資料夾</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="grid_view" data-size="icon-md"></span><div class="card-body"><div class="card-title">工作列</div><div class="card-desc">工作列行為、系統圖示、釘選</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable"><span class="card-icon" data-icon="draft" data-size="icon-md"></span><div class="card-body"><div class="card-title">字型</div><div class="card-desc">安裝、管理、渲染設置</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+        <button type="button" class="set-card clickable pers-feature" id="btn-device-usage">
+          <span class="card-icon accent" data-icon="person" data-size="icon-md"></span>
+          <div class="card-body">
+            <div class="card-title">裝置使用情況</div>
+            <div class="card-desc">選取您使用裝置的方式，以取得個人化建議</div>
+          </div>
+          <span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span>
+        </button>
+        <div class="set-section-title">尋求協助</div>
+        <div class="help-links">
+          <a href="#" data-toast="鎖定畫面設定即將推出">變更鎖定畫面影像</a>
+          <a href="#" data-goto="a11y">使文字更容易閱讀</a>
+          <a href="#" data-toast="開始功能表自訂即將推出">如何自訂開始功能表</a>
+          <a href="#" data-toast="可至佈景主題區瀏覽更多主題">取得更多佈景主題</a>
+        </div>
+      </section>
+
+      <!-- ===== 時間與語言 ===== -->
+      <section class="set-page" data-section="time">
+        <div class="set-page-head">
+          <div>
+            <h1>時間與語言</h1>
+            <p>管理您的日期、時間、語言及台灣天氣</p>
+          </div>
+          <div class="time-widget">
+            <span data-icon="today" data-size="icon-md"></span>
+            <div>
+              <div class="tw-time" id="tw-time">—</div>
+              <div class="tw-date" id="tw-date">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="set-grid-2">
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon" data-icon="calendar_month" data-size="icon-md"></span>
+              <div class="grow">
+                <div class="card-title">日期與時間</div>
+                <div class="card-desc">時區、自動時間同步、行事曆格式</div>
+                <div class="card-meta">(UTC+08:00) 台北</div>
+              </div>
+            </div>
+            <div class="color-mode-row" style="margin-top:12px">
+              <span>24 小時制</span>
+              <button type="button" class="set-toggle" id="clock-24h" aria-label="24小時制"></button>
+            </div>
+          </div>
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon" data-icon="public" data-size="icon-md"></span>
+              <div class="grow">
+                <div class="card-title">語言與地區</div>
+                <div class="card-desc">顯示語言、區域格式</div>
+                <div class="lang-btns">
+                  <button type="button" class="active" data-lang="zh-TW">繁體中文</button>
+                  <button type="button" data-lang="en">English</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon" data-icon="keyboard" data-size="icon-md"></span>
+              <div class="grow">
+                <div class="card-title">輸入法</div>
+                <div class="card-desc">鍵盤配置、注音、拼音與觸控鍵盤</div>
+                <div class="card-meta">✓ 拼字檢查已開啟</div>
+              </div>
+            </div>
+          </div>
+          <div class="set-card">
+            <div class="set-toggle-row">
+              <span class="card-icon" data-icon="volume_up" data-size="icon-md"></span>
+              <div class="grow">
+                <div class="card-title">語音</div>
+                <div class="card-desc">語音辨識、麥克風、語音合成</div>
+                <div class="card-meta">預設語音：Hanhan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weather-box">
+          <div class="set-section-title" style="margin-top:0">台灣天氣</div>
+          <p class="hint">對齊<a href="https://www.cwa.gov.tw/V8/C/W/County/index.html" target="_blank" rel="noopener">中央氣象署縣市預報</a>；桌面左側每 30 分鐘自動更新。</p>
+          <label for="ws-county">縣市
+            <select id="ws-county"></select>
+          </label>
+          <div class="weather-actions">
+            <button type="button" class="btn-secondary" id="ws-refresh">立即更新</button>
+            <button type="button" class="btn-primary" id="ws-save">儲存</button>
+            <a class="btn-secondary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.cwa.gov.tw/V8/C/W/County/index.html" target="_blank" rel="noopener">開啟氣象署</a>
+          </div>
+          <div class="weather-meta" id="ws-meta">—</div>
+        </div>
+        <div class="set-section-title">相關設定</div>
+        <div class="set-grid-2">
+          <button type="button" class="set-card clickable" data-goto="privacy"><span class="card-icon" data-icon="person" data-size="icon-md"></span><div class="card-body"><div class="card-title">管理隱私設定</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable" data-toast="同步設定即將推出"><span class="card-icon" data-icon="refresh" data-size="icon-md"></span><div class="card-body"><div class="card-title">同步您的設定</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-card clickable" data-toast="說明中心即將推出"><span class="card-icon" data-icon="search" data-size="icon-md"></span><div class="card-body"><div class="card-title">取得說明</div></div><span class="chevron" data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+      </section>
+
+      <!-- ===== 其餘 ===== -->
+      <section class="set-page" data-section="apps">
+        <div class="set-page-head"><div><h1>應用程式</h1><p>已安裝應用、網頁捷徑與預設瀏覽器首頁</p></div></div>
+        <div class="set-section-title" style="margin-top:0">內建應用</div>
+        <div class="set-list">
+          <button type="button" class="set-list-row" data-toast="開啟檔案管理員"><span data-icon="folder" data-size="icon-sm"></span><div class="grow"><div class="row-title">檔案</div><div class="row-desc">Lumina 檔案管理員</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row" data-toast="開啟日曆"><span data-icon="calendar_month" data-size="icon-sm"></span><div class="grow"><div class="row-title">日曆</div><div class="row-desc">行程與提醒</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+          <button type="button" class="set-list-row"><span data-icon="settings" data-size="icon-sm"></span><div class="grow"><div class="row-title">設定</div><div class="row-desc">目前應用程式</div></div><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </div>
+
+        <div class="set-section-title">網頁捷徑</div>
+        <p class="set-section-sub">以瀏覽器開啟網站。Roblox 等遊戲需在官方支援的裝置（Windows／手機）安裝客戶端才能遊玩。</p>
+        <div class="set-list" id="weblink-list"></div>
+        <div class="weather-actions" style="margin-bottom:12px">
+          <button type="button" class="btn-primary" id="btn-add-weblink">＋ 新增網頁捷徑</button>
+          <button type="button" class="btn-secondary" id="btn-reset-weblinks">恢復預設</button>
+        </div>
+
+        <div class="set-section-title">預設瀏覽器首頁</div>
+        <div class="set-card">
+          <label class="ws-label" for="browser-home" style="font-size:13px;font-weight:600">工作列「瀏覽器」按鈕開啟的網址</label>
+          <input type="url" id="browser-home" class="ws-select" style="max-width:420px" placeholder="https://www.google.com">
+          <div class="weather-actions" style="margin-top:10px">
+            <button type="button" class="btn-primary" id="btn-save-home">儲存</button>
+            <button type="button" class="btn-secondary" id="btn-test-home">測試開啟</button>
+          </div>
+        </div>
+      </section>
+      <section class="set-page" data-section="accounts">
+        <div class="set-page-head"><div><h1>帳戶</h1><p>您的資訊、電子郵件與帳戶設定</p></div></div>
+        <div class="set-card">
+          <div class="set-toggle-row">
+            <div class="set-avatar" style="width:56px;height:56px;font-size:18px">辰</div>
+            <div>
+              <div class="card-title">陳宥辰</div>
+              <div class="card-desc">vincent1021210@gmail.com</div>
+              <button type="button" class="set-link" data-toast="帳戶管理即將推出">管理帳戶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="set-page" data-section="gaming">
+        <div class="set-page-head"><div><h1>遊戲</h1><p>遊戲模式與相關設定</p></div></div>
+        <div class="set-card"><p class="set-empty-note">遊戲設定即將推出。</p></div>
+      </section>
+      <section class="set-page" data-section="a11y">
+        <div class="set-page-head"><div><h1>協助工具</h1><p>視覺、聽覺與互動輔助功能</p></div></div>
+        <div class="set-card">
+          <div class="set-toggle-row">
+            <button type="button" class="set-toggle" id="a11y-toggle" aria-label="協助工具"></button>
+            <div><strong style="font-size:14px">協助工具快速開關</strong><div style="font-size:12px;color:var(--set-muted)">與桌面快速設定同步</div></div>
+          </div>
+        </div>
+      </section>
+      <section class="set-page" data-section="privacy">
+        <div class="set-page-head"><div><h1>隱私權與安全性</h1><p>權限、診斷與安全性</p></div></div>
+        <div class="set-card"><p class="set-empty-note">隱私權設定即將推出。檔案存取已限制於主機沙箱目錄。</p></div>
+      </section>
+      <section class="set-page" data-section="update">
+        <div class="set-page-head"><div><h1>Lumina 更新</h1><p>檢查中樞系統與介面更新</p></div></div>
+        <div class="set-card">
+          <div class="set-toggle-row">
+            <span data-icon="refresh" data-size="icon-lg"></span>
+            <div class="grow">
+              <div class="card-title" id="update-title">您已是最新狀態</div>
+              <div class="card-desc" id="update-desc">上次檢查：剛剛</div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-check-update">檢查更新</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="set-toast" id="toast"></div>
+<script src="../shared/demo-api.js"></script>
+<script src="../shared/icons.js?v=13"></script>
+<script src="../shared/settings.js?v=3"></script>
+</body>
+</html>

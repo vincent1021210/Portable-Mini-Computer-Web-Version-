@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina 日曆</title>
+<link rel="stylesheet" href="../shared/lumina.css?v=8">
+<link rel="stylesheet" href="../shared/calendar.css?v=1">
+</head>
+<body class="cal-app">
+<a class="cal-home" href="../desktop/index.html" target="_top">← 桌面</a>
+
+<div class="cal-shell">
+  <aside class="cal-side">
+    <div class="cal-user">
+      <div class="cal-avatar">V</div>
+      <div class="cal-user-meta">
+        <div class="sub">我的日曆</div>
+        <div class="name">Vincent</div>
+      </div>
+    </div>
+    <button type="button" class="cal-nav-item" data-view="day"><span data-icon="today" data-size="icon-sm"></span>日檢視</button>
+    <button type="button" class="cal-nav-item" data-view="week"><span data-icon="calendar_month" data-size="icon-sm"></span>週檢視</button>
+    <button type="button" class="cal-nav-item active" data-view="month" id="nav-month"><span data-icon="calendar_month" data-size="icon-sm"></span>月檢視</button>
+    <button type="button" class="cal-nav-item" id="nav-remind"><span data-icon="checklist" data-size="icon-sm"></span>提醒清單</button>
+    <button type="button" class="cal-nav-item" id="nav-settings"><span data-icon="settings" data-size="icon-sm"></span>設定</button>
+
+    <div class="cal-mini">
+      <div class="cal-mini-head">
+        <span id="mini-label">—</span>
+        <span>
+          <button type="button" class="cal-btn iconish" id="mini-prev" title="上月"><span data-icon="arrow_back" data-size="icon-sm"></span></button>
+          <button type="button" class="cal-btn iconish" id="mini-next" title="下月"><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        </span>
+      </div>
+      <div class="cal-mini-grid" id="mini-grid"></div>
+    </div>
+
+    <div class="cal-side-foot">
+      <button type="button" id="btn-subscribe">+ 訂閱新日曆</button>
+      <button type="button" id="btn-hide-side">隱藏邊欄</button>
+    </div>
+  </aside>
+
+  <section class="cal-main">
+    <header class="cal-top">
+      <div class="cal-brand"><span data-icon="calendar_month" data-size="icon-md"></span> Lumina 日曆</div>
+      <div class="cal-top-actions">
+        <button type="button" class="cal-btn" id="btn-today">今天</button>
+        <button type="button" class="cal-btn iconish" id="btn-prev"><span data-icon="arrow_back" data-size="icon-sm"></span></button>
+        <button type="button" class="cal-btn iconish" id="btn-next"><span data-icon="chevron_right" data-size="icon-sm"></span></button>
+        <button type="button" class="cal-btn iconish" title="通知"><span data-icon="notifications" data-size="icon-sm"></span></button>
+        <button type="button" class="cal-btn iconish" id="btn-settings-top" title="設定"><span data-icon="settings" data-size="icon-sm"></span></button>
+        <button type="button" class="cal-btn primary" id="btn-add">+ 新增事件</button>
+      </div>
+    </header>
+
+    <div class="cal-body">
+      <div class="cal-panel" id="panel-month">
+        <div class="cal-panel-head">
+          <h1 id="month-title">—</h1>
+          <div class="cal-view-tabs">
+            <button type="button" class="active" data-tab="month">月</button>
+            <button type="button" data-tab="week">週</button>
+            <button type="button" data-tab="day">日</button>
+          </div>
+        </div>
+        <div class="cal-month-grid" id="month-grid"></div>
+      </div>
+
+      <div class="cal-panel hidden" id="panel-remind">
+        <div class="cal-panel-head"><h1>提醒清單</h1></div>
+        <div id="remind-list"></div>
+      </div>
+
+      <div class="cal-panel hidden" id="panel-settings">
+        <div class="cal-panel-head"><h1>日曆設定</h1></div>
+        <div class="cal-row">
+          <label class="cal-switch">預設提醒
+            <select id="set-default-remind" class="cal-field">
+              <option value="0">無</option>
+              <option value="5">5 分鐘前</option>
+              <option value="15" selected>15 分鐘前</option>
+              <option value="30">30 分鐘前</option>
+              <option value="60">1 小時前</option>
+            </select>
+          </label>
+        </div>
+        <div class="cal-row">
+          <label class="cal-switch">週起始日
+            <select id="set-week-start" class="cal-field">
+              <option value="0">星期日</option>
+              <option value="1">星期一</option>
+            </select>
+          </label>
+        </div>
+        <div class="cal-row">
+          <label class="cal-switch">時間顯示
+            <select id="set-time-fmt" class="cal-field">
+              <option value="12">12 小時制</option>
+              <option value="24">24 小時制</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" class="cal-btn primary" id="btn-save-settings">儲存設定</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button type="button" class="cal-fab" id="fab-add" title="新增"><span data-icon="add" data-size="icon-lg"></span></button>
+
+<!-- 新增／編輯事件 -->
+<div id="event-modal" class="cal-modal-bg hidden">
+  <div class="cal-modal">
+    <div class="cal-modal-top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button type="button" class="cal-btn iconish" id="event-close"><span data-icon="close" data-size="icon-sm"></span></button>
+        <h2>Lumina 日曆</h2>
+      </div>
+      <button type="button" class="cal-btn primary" id="event-save">儲存</button>
+    </div>
+    <div class="cal-modal-body">
+      <aside class="cal-modal-side">
+        <div class="cal-user">
+          <div class="cal-avatar">V</div>
+          <div class="cal-user-meta"><div class="sub">我的日曆</div><div class="name">Vincent</div></div>
+        </div>
+        <button type="button" class="cal-nav-item active"><span data-icon="today" data-size="icon-sm"></span>日檢視</button>
+        <button type="button" class="cal-nav-item"><span data-icon="calendar_month" data-size="icon-sm"></span>週檢視</button>
+        <button type="button" class="cal-nav-item"><span data-icon="calendar_month" data-size="icon-sm"></span>月檢視</button>
+        <button type="button" class="cal-nav-item"><span data-icon="checklist" data-size="icon-sm"></span>提醒清單</button>
+        <button type="button" class="cal-nav-item"><span data-icon="settings" data-size="icon-sm"></span>設定</button>
+        <div style="margin-top:auto;padding-top:24px">
+          <button type="button" class="cal-btn" style="width:100%">+ 訂閱新日曆</button>
+        </div>
+      </aside>
+      <div class="cal-modal-form">
+        <input class="cal-title-input" id="ev-title" placeholder="新增標題" />
+        <div class="cal-chips" id="ev-cats">
+          <button type="button" class="cal-chip on" data-cat="activity">活動</button>
+          <button type="button" class="cal-chip" data-cat="work">工作</button>
+          <button type="button" class="cal-chip" data-cat="location">工作地點</button>
+          <button type="button" class="cal-chip" data-cat="ooo">不在辦公室</button>
+          <button type="button" class="cal-chip" data-cat="birthday">生日</button>
+        </div>
+        <div class="cal-row">
+          <select class="cal-field" id="ev-account">
+            <option>vincent1021210@gmail.com</option>
+          </select>
+          <select class="cal-field" id="ev-calendar">
+            <option value="mine">我的日曆</option>
+            <option value="206">206同學會</option>
+          </select>
+        </div>
+        <div class="cal-row">
+          <label class="cal-switch">全天 <input type="checkbox" id="ev-allday"></label>
+        </div>
+        <div class="cal-row">
+          <input type="date" class="cal-field" id="ev-start-date">
+          <button type="button" class="cal-field" id="ev-start-time">上午 3:00</button>
+        </div>
+        <div class="cal-row">
+          <input type="date" class="cal-field" id="ev-end-date">
+          <button type="button" class="cal-field" id="ev-end-time">上午 4:00</button>
+        </div>
+        <div class="cal-row">
+          <span class="cal-field">台北標準時間</span>
+          <select class="cal-field" id="ev-repeat">
+            <option value="none">不重複</option>
+            <option value="daily">每天</option>
+            <option value="weekly">每週</option>
+            <option value="monthly">每月</option>
+          </select>
+        </div>
+        <div class="cal-row">
+          <label>提醒
+            <select class="cal-field" id="ev-remind">
+              <option value="0">無</option>
+              <option value="5">5 分鐘前</option>
+              <option value="15" selected>15 分鐘前</option>
+              <option value="30">30 分鐘前</option>
+              <option value="60">1 小時前</option>
+            </select>
+          </label>
+        </div>
+        <div class="cal-row">
+          <button type="button" class="cal-btn" id="ev-invite">新增邀請對象</button>
+          <button type="button" class="cal-btn">查看時間表</button>
+        </div>
+        <textarea id="ev-notes" class="cal-field" style="width:100%;min-height:80px;resize:vertical" placeholder="新增說明…"></textarea>
+        <div class="cal-row" style="justify-content:flex-end">
+          <button type="button" class="cal-btn" id="ev-delete" style="color:#ba1a1a">刪除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 時間選擇器 -->
+<div id="time-modal" class="cal-modal-bg hidden">
+  <div class="tp-modal" id="tp-box">
+    <div style="font-weight:700">選取時間</div>
+    <div class="tp-display">
+      <button type="button" class="tp-box on" id="tp-hour">03</button>
+      <span style="font-size:28px;font-weight:700">:</span>
+      <button type="button" class="tp-box" id="tp-min">00</button>
+      <div class="tp-ampm">
+        <button type="button" class="on" id="tp-am">AM</button>
+        <button type="button" id="tp-pm">PM</button>
+      </div>
+    </div>
+    <div class="tp-clock" id="tp-clock"></div>
+    <div class="tp-foot">
+      <span data-icon="keyboard" data-size="icon-sm"></span>
+      <div class="actions">
+        <button type="button" id="tp-cancel">取消</button>
+        <button type="button" id="tp-ok">確定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/demo-api.js"></script>
+<script src="../shared/icons.js?v=8"></script>
+<script>
+LuminaIcons.injectAll();
+(() => {
+  const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+  let cursor = new Date();
+  cursor.setDate(1);
+  let events = [];
+  let editingId = null;
+  let timeTarget = 'start'; // start | end
+  let tp = { hour: 3, minute: 0, pm: false, mode: 'hour' };
+  let category = 'activity';
+
+  const settings = {
+    defaultRemind: localStorage.getItem('lumina-cal-remind') || '15',
+    weekStart: localStorage.getItem('lumina-cal-weekstart') || '0',
+    timeFmt: localStorage.getItem('lumina-cal-timefmt') || (localStorage.getItem('lumina-clock-24h') === '1' ? '24' : '12'),
+  };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  function parseLocal(iso) {
+    const m = String(iso).match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return new Date(iso);
+    return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]);
+  }
+  function fmtTime(h, m) {
+    if (settings.timeFmt === '24') return `${pad(h)}:${pad(m)}`;
+    const ap = h >= 12 ? '下午' : '上午';
+    return `${ap} ${h % 12 || 12}:${pad(m)}`;
+  }
+  function fmtTimeFromDate(d) { return fmtTime(d.getHours(), d.getMinutes()); }
+
+  async function loadEvents() {
+    const y = cursor.getFullYear(), m = cursor.getMonth() + 1;
+    const res = await fetch(`/api/calendar/events?year=${y}&month=${m}`);
+    const data = await res.json();
+    events = data.events || [];
+    renderAll();
+  }
+
+  function eventsOn(dateStr) {
+    return events.filter((e) => String(e.start).slice(0, 10) === dateStr || (e.all_day && String(e.start).slice(0, 10) === dateStr));
+  }
+
+  function renderMini() {
+    const y = cursor.getFullYear(), m = cursor.getMonth();
+    document.getElementById('mini-label').textContent = `${y}年${m + 1}月`;
+    const grid = document.getElementById('mini-grid');
+    const first = new Date(y, m, 1);
+    const startPad = first.getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    const today = ymd(new Date());
+    let html = WEEKDAYS.map((w) => `<div class="dow">${w}</div>`).join('');
+    for (let i = 0; i < startPad; i++) html += `<div></div>`;
+    for (let d = 1; d <= days; d++) {
+      const ds = `${y}-${pad(m+1)}-${pad(d)}`;
+      html += `<button type="button" class="d ${ds===today?'today':''}" data-day="${d}">${d}</button>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-day]').forEach((b) => {
+      b.addEventListener('click', () => {
+        cursor = new Date(y, m, +b.getAttribute('data-day'));
+        openEditor(null, ymd(cursor));
+      });
+    });
+  }
+
+  function renderMonth() {
+    const y = cursor.getFullYear(), m = cursor.getMonth();
+    document.getElementById('month-title').textContent = `${m + 1}月`;
+    const grid = document.getElementById('month-grid');
+    const first = new Date(y, m, 1);
+    const startPad = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const today = ymd(new Date());
+    let html = WEEKDAYS.map((w) => `<div class="hd">${w}</div>`).join('');
+    const total = Math.ceil((startPad + daysInMonth) / 7) * 7;
+    for (let i = 0; i < total; i++) {
+      const dayNum = i - startPad + 1;
+      const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+      const cellDate = inMonth ? new Date(y, m, dayNum) : new Date(y, m, dayNum);
+      const ds = ymd(cellDate);
+      const list = inMonth ? eventsOn(ds) : [];
+      html += `<div class="cal-cell ${inMonth ? '' : 'out'}">
+        <div class="cal-daynum ${ds===today?'today':''}">${cellDate.getDate()}</div>
+        ${list.map((e) => `<div class="cal-ev ${e.calendar==='206'?'green':''}" data-id="${e.id}">${e.title}</div>`).join('')}
+      </div>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('.cal-ev').forEach((el) => {
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openEditor(el.getAttribute('data-id'));
+      });
+    });
+    grid.querySelectorAll('.cal-cell').forEach((cell, idx) => {
+      if (idx < 7) return; // headers are separate - actually headers are in same grid
+    });
+  }
+
+  function renderReminders() {
+    const box = document.getElementById('remind-list');
+    const withRemind = events.filter((e) => (e.reminders || []).length);
+    if (!withRemind.length) {
+      box.innerHTML = '<p style="color:#717783">尚無提醒。新增事件時可設定提醒。</p>';
+      return;
+    }
+    box.innerHTML = withRemind.map((e) => {
+      const st = parseLocal(e.start);
+      const mins = (e.reminders[0] && e.reminders[0].minutes) || 0;
+      return `<div class="remind-item">
+        <div><strong>${e.title}</strong><div style="color:#717783;font-size:12px">${ymd(st)} ${fmtTimeFromDate(st)} · ${mins} 分鐘前提醒</div></div>
+        <button type="button" class="cal-btn" data-id="${e.id}">編輯</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => openEditor(b.getAttribute('data-id'))));
+  }
+
+  function renderAll() {
+    renderMini();
+    renderMonth();
+    renderReminders();
+    LuminaIcons.injectAll();
+  }
+
+  function showPanel(name) {
+    document.getElementById('panel-month').classList.toggle('hidden', name !== 'month');
+    document.getElementById('panel-remind').classList.toggle('hidden', name !== 'remind');
+    document.getElementById('panel-settings').classList.toggle('hidden', name !== 'settings');
+    document.querySelectorAll('.cal-side .cal-nav-item').forEach((n) => n.classList.remove('active'));
+    if (name === 'month') document.getElementById('nav-month').classList.add('active');
+    if (name === 'remind') document.getElementById('nav-remind').classList.add('active');
+    if (name === 'settings') document.getElementById('nav-settings').classList.add('active');
+  }
+
+  function shiftMonth(delta) {
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1);
+    loadEvents();
+  }
+
+  function openEditor(id, dateStr) {
+    editingId = id;
+    category = 'activity';
+    document.querySelectorAll('#ev-cats .cal-chip').forEach((c) => c.classList.toggle('on', c.getAttribute('data-cat') === 'activity'));
+    const del = document.getElementById('ev-delete');
+    del.style.display = id ? '' : 'none';
+
+    if (id) {
+      const e = events.find((x) => x.id === id);
+      if (!e) return;
+      const s = parseLocal(e.start), en = parseLocal(e.end);
+      document.getElementById('ev-title').value = e.title || '';
+      document.getElementById('ev-allday').checked = !!e.all_day;
+      document.getElementById('ev-start-date').value = ymd(s);
+      document.getElementById('ev-end-date').value = ymd(en);
+      document.getElementById('ev-start-time').textContent = fmtTimeFromDate(s);
+      document.getElementById('ev-end-time').textContent = fmtTimeFromDate(en);
+      document.getElementById('ev-start-time').dataset.h = s.getHours();
+      document.getElementById('ev-start-time').dataset.m = s.getMinutes();
+      document.getElementById('ev-end-time').dataset.h = en.getHours();
+      document.getElementById('ev-end-time').dataset.m = en.getMinutes();
+      document.getElementById('ev-calendar').value = e.calendar || 'mine';
+      document.getElementById('ev-repeat').value = e.repeat || 'none';
+      document.getElementById('ev-remind').value = String((e.reminders && e.reminders[0] && e.reminders[0].minutes) || 0);
+      document.getElementById('ev-notes').value = e.notes || '';
+      category = e.category || 'activity';
+      document.querySelectorAll('#ev-cats .cal-chip').forEach((c) => c.classList.toggle('on', c.getAttribute('data-cat') === category));
+    } else {
+      const base = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+      const end = new Date(base.getTime() + 60 * 60 * 1000);
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-allday').checked = false;
+      document.getElementById('ev-start-date').value = ymd(base);
+      document.getElementById('ev-end-date').value = ymd(end);
+      document.getElementById('ev-start-time').textContent = fmtTime(3, 0);
+      document.getElementById('ev-end-time').textContent = fmtTime(4, 0);
+      document.getElementById('ev-start-time').dataset.h = 3;
+      document.getElementById('ev-start-time').dataset.m = 0;
+      document.getElementById('ev-end-time').dataset.h = 4;
+      document.getElementById('ev-end-time').dataset.m = 0;
+      document.getElementById('ev-remind').value = settings.defaultRemind;
+      document.getElementById('ev-notes').value = '';
+      document.getElementById('ev-repeat').value = 'none';
+      document.getElementById('ev-calendar').value = 'mine';
+    }
+    document.getElementById('event-modal').classList.remove('hidden');
+  }
+
+  function closeEditor() {
+    document.getElementById('event-modal').classList.add('hidden');
+  }
+
+  async function saveEvent() {
+    const title = document.getElementById('ev-title').value.trim() || '未命名事件';
+    const sd = document.getElementById('ev-start-date').value;
+    const ed = document.getElementById('ev-end-date').value;
+    const sh = +document.getElementById('ev-start-time').dataset.h || 0;
+    const sm = +document.getElementById('ev-start-time').dataset.m || 0;
+    const eh = +document.getElementById('ev-end-time').dataset.h || 0;
+    const em = +document.getElementById('ev-end-time').dataset.m || 0;
+    const allDay = document.getElementById('ev-allday').checked;
+    const remind = +document.getElementById('ev-remind').value;
+    const payload = {
+      title,
+      category,
+      calendar: document.getElementById('ev-calendar').value,
+      all_day: allDay,
+      start: `${sd}T${pad(allDay ? 0 : sh)}:${pad(allDay ? 0 : sm)}:00`,
+      end: `${ed}T${pad(allDay ? 23 : eh)}:${pad(allDay ? 59 : em)}:00`,
+      tz: 'Asia/Taipei',
+      repeat: document.getElementById('ev-repeat').value,
+      reminders: remind > 0 ? [{ minutes: remind }] : [],
+      notes: document.getElementById('ev-notes').value,
+    };
+    let res;
+    if (editingId) {
+      res = await fetch('/api/calendar/events/' + editingId, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+    } else {
+      res = await fetch('/api/calendar/events', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert(err.detail || '儲存失敗');
+      return;
+    }
+    closeEditor();
+    await loadEvents();
+  }
+
+  async function deleteEvent() {
+    if (!editingId || !confirm('確定刪除此事件？')) return;
+    await fetch('/api/calendar/events/' + editingId, { method: 'DELETE' });
+    closeEditor();
+    await loadEvents();
+  }
+
+  // Time picker
+  function openTimePicker(which) {
+    timeTarget = which;
+    const btn = document.getElementById(which === 'start' ? 'ev-start-time' : 'ev-end-time');
+    let h = +(btn.dataset.h || 3);
+    const m = +(btn.dataset.m || 0);
+    tp.pm = h >= 12;
+    tp.hour = h % 12 || 12;
+    if (h === 0) { tp.hour = 12; tp.pm = false; }
+    tp.minute = m;
+    tp.mode = 'hour';
+    renderTimePicker();
+    document.getElementById('time-modal').classList.remove('hidden');
+  }
+
+  function renderTimePicker() {
+    document.getElementById('tp-hour').textContent = pad(tp.hour);
+    document.getElementById('tp-min').textContent = pad(tp.minute);
+    document.getElementById('tp-hour').classList.toggle('on', tp.mode === 'hour');
+    document.getElementById('tp-min').classList.toggle('on', tp.mode === 'minute');
+    document.getElementById('tp-am').classList.toggle('on', !tp.pm);
+    document.getElementById('tp-pm').classList.toggle('on', tp.pm);
+    const clock = document.getElementById('tp-clock');
+    const values = tp.mode === 'hour'
+      ? [12,1,2,3,4,5,6,7,8,9,10,11]
+      : [0,5,10,15,20,25,30,35,40,45,50,55];
+    const selected = tp.mode === 'hour' ? tp.hour : tp.minute;
+    const angleFor = (i) => (i / 12) * 360;
+    let html = `<div class="tp-hand" style="transform:rotate(${angleFor(values.indexOf(selected) >= 0 ? values.indexOf(selected) : 0)}deg)"></div>`;
+    values.forEach((v, i) => {
+      const ang = (i / 12) * 2 * Math.PI - Math.PI / 2;
+      const x = 130 + Math.cos(ang) * 100;
+      const y = 130 + Math.sin(ang) * 100;
+      const label = tp.mode === 'hour' ? v : pad(v);
+      html += `<div class="num ${v===selected?'on':''}" data-v="${v}" style="left:${x}px;top:${y}px">${label}</div>`;
+    });
+    clock.innerHTML = html;
+    clock.querySelectorAll('.num').forEach((n) => {
+      n.addEventListener('click', () => {
+        const v = +n.getAttribute('data-v');
+        if (tp.mode === 'hour') {
+          tp.hour = v;
+          tp.mode = 'minute';
+        } else {
+          tp.minute = v;
+        }
+        renderTimePicker();
+      });
+    });
+  }
+
+  function applyTimePicker() {
+    let h24 = tp.hour % 12;
+    if (tp.pm) h24 += 12;
+    if (!tp.pm && tp.hour === 12) h24 = 0;
+    if (tp.pm && tp.hour === 12) h24 = 12;
+    const btn = document.getElementById(timeTarget === 'start' ? 'ev-start-time' : 'ev-end-time');
+    btn.dataset.h = h24;
+    btn.dataset.m = tp.minute;
+    btn.textContent = fmtTime(h24, tp.minute);
+    document.getElementById('time-modal').classList.add('hidden');
+  }
+
+  // bindings
+  document.getElementById('btn-prev').addEventListener('click', () => shiftMonth(-1));
+  document.getElementById('btn-next').addEventListener('click', () => shiftMonth(1));
+  document.getElementById('mini-prev').addEventListener('click', () => shiftMonth(-1));
+  document.getElementById('mini-next').addEventListener('click', () => shiftMonth(1));
+  document.getElementById('btn-today').addEventListener('click', () => {
+    cursor = new Date(); cursor.setDate(1); loadEvents();
+  });
+  document.getElementById('btn-add').addEventListener('click', () => openEditor(null));
+  document.getElementById('fab-add').addEventListener('click', () => openEditor(null));
+  document.getElementById('event-close').addEventListener('click', closeEditor);
+  document.getElementById('event-save').addEventListener('click', saveEvent);
+  document.getElementById('ev-delete').addEventListener('click', deleteEvent);
+  document.getElementById('ev-start-time').addEventListener('click', () => openTimePicker('start'));
+  document.getElementById('ev-end-time').addEventListener('click', () => openTimePicker('end'));
+  document.getElementById('tp-cancel').addEventListener('click', () => document.getElementById('time-modal').classList.add('hidden'));
+  document.getElementById('tp-ok').addEventListener('click', applyTimePicker);
+  document.getElementById('tp-hour').addEventListener('click', () => { tp.mode = 'hour'; renderTimePicker(); });
+  document.getElementById('tp-min').addEventListener('click', () => { tp.mode = 'minute'; renderTimePicker(); });
+  document.getElementById('tp-am').addEventListener('click', () => { tp.pm = false; renderTimePicker(); });
+  document.getElementById('tp-pm').addEventListener('click', () => { tp.pm = true; renderTimePicker(); });
+  document.getElementById('nav-month').addEventListener('click', () => showPanel('month'));
+  document.getElementById('nav-remind').addEventListener('click', () => { showPanel('remind'); renderReminders(); });
+  document.getElementById('nav-settings').addEventListener('click', () => {
+    showPanel('settings');
+    document.getElementById('set-default-remind').value = settings.defaultRemind;
+    document.getElementById('set-week-start').value = settings.weekStart;
+    document.getElementById('set-time-fmt').value = settings.timeFmt;
+  });
+  document.getElementById('btn-settings-top').addEventListener('click', () => document.getElementById('nav-settings').click());
+  document.getElementById('btn-save-settings').addEventListener('click', () => {
+    settings.defaultRemind = document.getElementById('set-default-remind').value;
+    settings.weekStart = document.getElementById('set-week-start').value;
+    settings.timeFmt = document.getElementById('set-time-fmt').value;
+    localStorage.setItem('lumina-cal-remind', settings.defaultRemind);
+    localStorage.setItem('lumina-cal-weekstart', settings.weekStart);
+    localStorage.setItem('lumina-cal-timefmt', settings.timeFmt);
+    alert('設定已儲存');
+    showPanel('month');
+    renderAll();
+  });
+  document.getElementById('btn-subscribe').addEventListener('click', () => alert('訂閱日曆功能即將推出'));
+  document.getElementById('btn-hide-side').addEventListener('click', () => {
+    document.querySelector('.cal-side').style.display = 'none';
+    document.querySelector('.cal-shell').style.gridTemplateColumns = '1fr';
+  });
+  document.getElementById('ev-invite').addEventListener('click', () => alert('邀請功能即將推出'));
+  document.querySelectorAll('#ev-cats .cal-chip').forEach((c) => {
+    c.addEventListener('click', () => {
+      category = c.getAttribute('data-cat');
+      document.querySelectorAll('#ev-cats .cal-chip').forEach((x) => x.classList.toggle('on', x === c));
+    });
+  });
+  document.querySelectorAll('.cal-view-tabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.cal-view-tabs button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      if (b.getAttribute('data-tab') === 'month') showPanel('month');
+      else alert('週／日檢視即將推出，目前請用月檢視');
+    });
+  });
+
+  // Esc closes modals
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('time-modal').classList.add('hidden');
+      closeEditor();
+    }
+  });
+
+  loadEvents();
+})();
+</script>
+</body>
+</html>

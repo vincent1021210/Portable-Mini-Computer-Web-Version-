@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina OS</title>
+<link rel="stylesheet" href="../shared/lumina.css?v=14">
+</head>
+<body class="desktop-shell">
+<div id="toast" class="toast"></div>
+<div id="brightness-veil" aria-hidden="true"></div>
+
+<main class="desktop-main">
+  <div class="desktop-icons">
+    <button class="desktop-icon" data-app="files"><span data-icon="folder" data-size="icon-xl"></span>檔案</button>
+    <button class="desktop-icon secondary" data-app="calendar"><span data-icon="calendar_month" data-size="icon-xl"></span>日曆</button>
+    <button class="desktop-icon secondary" data-app="monitor"><span data-icon="monitoring" data-size="icon-xl"></span>監控</button>
+    <button class="desktop-icon muted" data-app="terminal"><span data-icon="terminal" data-size="icon-xl"></span>終端</button>
+  </div>
+  <div id="status-card" class="status-card hidden">
+    <h3>主機狀態</h3>
+    <div class="meta">
+      <div>主機：<span id="st-host">—</span></div>
+      <div>CPU：<span id="st-cpu">—</span></div>
+      <div>RAM：<span id="st-ram">—</span></div>
+      <div>溫度：<span id="st-temp">—</span></div>
+      <div>連線：<span id="st-link" class="text-error">離線</span></div>
+    </div>
+  </div>
+</main>
+
+<div id="start-menu" class="start-menu">
+  <h2>Lumina OS</h2>
+  <div class="start-grid">
+    <button data-app="files"><span data-icon="folder" data-size="icon-lg"></span>檔案</button>
+    <button data-app="calendar"><span data-icon="calendar_month" data-size="icon-lg"></span>日曆</button>
+    <button data-app="monitor"><span data-icon="monitoring" data-size="icon-lg"></span>監控</button>
+    <button data-app="settings"><span data-icon="settings" data-size="icon-lg"></span>設定</button>
+    <button data-app="terminal"><span data-icon="terminal" data-size="icon-lg"></span>終端</button>
+    <button data-link="https://www.roblox.com" data-link-name="Roblox"><span data-icon="sports_esports" data-size="icon-lg"></span>Roblox</button>
+    <button class="danger" data-app="power"><span data-icon="power" data-size="icon-lg"></span>電源</button>
+  </div>
+</div>
+
+<!-- 檔案管理員：桌面內嵌視窗（可確實關閉） -->
+<div id="app-layer" class="app-layer hidden" aria-hidden="true">
+  <div class="app-backdrop" id="app-backdrop" title="點擊空白處回桌面"></div>
+  <div class="app-frame-wrap">
+    <iframe id="app-frame" title="Lumina App" src="about:blank"></iframe>
+  </div>
+</div>
+
+<nav class="glass-taskbar">
+  <div class="tb-section">
+    <div class="weather-wrap">
+      <a class="tb-hover weather-icon-btn text-amber" id="btn-weather-icon" href="https://www.cwa.gov.tw/V8/C/W/County/index.html" target="_blank" rel="noopener" title="中央氣象署縣市預報">
+        <span id="weather-icon" data-icon="light_mode" data-size="icon-md"></span>
+      </a>
+      <button class="tb-hover weather-text-btn" id="btn-status" type="button" title="開啟天氣設定">
+        <div class="tb-col">
+          <span class="tb-label" id="weather-sub">台灣天氣載入中…</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div class="tb-section">
+    <button class="tb-hover" id="btn-start" type="button" title="開始">
+      <span class="text-primary" data-icon="grid_view" data-size="icon-lg"></span>
+    </button>
+    <div class="search-pill">
+      <span data-icon="search" data-size="icon-sm"></span>
+      <input id="search-input" placeholder="搜尋" />
+    </div>
+    <div class="tb-divider hide-sm"></div>
+    <button class="app-slot hide-sm" type="button" title="工作檢視"><span data-icon="layers"></span></button>
+    <button class="app-slot" data-app="browser" type="button" title="瀏覽器">
+      <span data-icon="public" data-size="icon-lg"></span><div class="active-dot"></div>
+    </button>
+    <button class="app-slot amber" data-app="files" type="button" title="檔案">
+      <span data-icon="folder" data-size="icon-lg"></span><div class="active-dot dim"></div>
+    </button>
+    <button class="app-slot teal hide-sm" data-app="monitor" type="button" title="監控">
+      <span data-icon="monitoring" data-size="icon-lg"></span>
+    </button>
+    <button class="app-slot" data-app="settings" type="button" title="設定" id="slot-settings">
+      <span data-icon="settings" data-size="icon-lg"></span>
+      <div class="active-dot dim hidden" id="settings-dot"></div>
+    </button>
+  </div>
+
+  <div class="tb-section">
+    <div class="qs-wrap">
+      <button class="tb-hover" type="button" id="btn-quick" title="快速設定" aria-haspopup="true" aria-expanded="false">
+        <span id="tray-wifi" data-icon="wifi" data-size="icon-sm"></span>
+        <span class="hide-sm" data-icon="volume_up" data-size="icon-sm"></span>
+        <span id="icon-link" data-icon="cloud_off" data-size="icon-sm"></span>
+      </button>
+      <div id="quick-panel" class="quick-panel hidden" role="dialog" aria-label="快速設定">
+        <div class="qs-grid">
+          <button type="button" class="qs-tile on" data-toggle="wifi" id="qs-wifi">
+            <span class="qs-tile-main">
+              <span data-icon="wifi" data-size="icon-md"></span>
+              <span class="qs-label" id="qs-wifi-label">Wi‑Fi</span>
+            </span>
+            <span class="qs-arrow" data-icon="chevron_right" data-size="icon-sm"></span>
+          </button>
+          <button type="button" class="qs-tile on" data-toggle="bt" id="qs-bt">
+            <span class="qs-tile-main">
+              <span data-icon="bluetooth" data-size="icon-md"></span>
+              <span class="qs-label" id="qs-bt-label">藍牙</span>
+            </span>
+            <span class="qs-arrow" data-icon="chevron_right" data-size="icon-sm"></span>
+          </button>
+          <button type="button" class="qs-tile" data-toggle="airplane" id="qs-airplane">
+            <span class="qs-tile-main">
+              <span data-icon="flight" data-size="icon-md"></span>
+              <span class="qs-label">飛航模式</span>
+            </span>
+          </button>
+          <button type="button" class="qs-tile on" data-toggle="powersave" id="qs-powersave">
+            <span class="qs-tile-main">
+              <span data-icon="battery_saver" data-size="icon-md"></span>
+              <span class="qs-label">節能模式</span>
+            </span>
+          </button>
+          <button type="button" class="qs-tile on" data-toggle="night" id="qs-night">
+            <span class="qs-tile-main">
+              <span data-icon="dark_mode" data-size="icon-md"></span>
+              <span class="qs-label">夜間光線</span>
+            </span>
+          </button>
+          <button type="button" class="qs-tile" data-toggle="a11y" id="qs-a11y">
+            <span class="qs-tile-main">
+              <span data-icon="accessibility" data-size="icon-md"></span>
+              <span class="qs-label">協助工具</span>
+            </span>
+            <span class="qs-arrow" data-icon="chevron_right" data-size="icon-sm"></span>
+          </button>
+        </div>
+
+        <div class="qs-sliders">
+          <div class="qs-slider-row">
+            <span data-icon="light_mode" data-size="icon-sm"></span>
+            <input type="range" id="qs-brightness" min="30" max="100" value="85" aria-label="亮度">
+          </div>
+          <div class="qs-slider-row">
+            <span data-icon="volume_up" data-size="icon-sm"></span>
+            <input type="range" id="qs-volume" min="0" max="100" value="70" aria-label="音量">
+          </div>
+        </div>
+
+        <div class="qs-footer">
+          <div class="qs-battery">
+            <span data-icon="battery_full" data-size="icon-sm"></span>
+            <span id="qs-battery-text">100%</span>
+          </div>
+          <button type="button" class="btn-icon" id="qs-settings" title="設定">
+            <span data-icon="settings" data-size="icon-sm"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="tb-divider"></div>
+    <div class="clock-wrap">
+      <button class="tb-hover" type="button" id="btn-clock" title="點擊切換時間格式" aria-haspopup="true" aria-expanded="false">
+        <div class="tb-col right">
+          <span class="tb-label" id="clock-time">—</span>
+          <span class="tb-sub" id="clock-date">—</span>
+        </div>
+      </button>
+      <div id="clock-menu" class="clock-menu hidden" role="menu">
+        <button type="button" class="clock-menu-item" data-fmt="12" role="menuitem">12 小時制（上午／下午）</button>
+        <button type="button" class="clock-menu-item" data-fmt="24" role="menuitem">24 小時制</button>
+      </div>
+    </div>
+    <button class="tb-hover" type="button" id="btn-notify" title="日曆與提醒"><span data-icon="notifications" data-size="icon-sm"></span></button>
+  </div>
+</nav>
+
+<script src="../shared/demo-api.js"></script>
+<script src="../shared/icons.js?v=13"></script>
+<script>
+LuminaIcons.injectAll();
+(() => {
+  const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  let ws = null, online = false, reconnectTimer = null;
+
+  const toast = (msg) => {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  };
+
+  let use24h = localStorage.getItem('lumina-clock-24h') === '1';
+
+  function fmtTime(d) {
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    if (use24h) {
+      return `${String(h).padStart(2, '0')}:${m}`;
+    }
+    return `${h >= 12 ? '下午' : '上午'} ${h % 12 || 12}:${m}`;
+  }
+  function updateClock() {
+    const now = new Date(), t = fmtTime(now);
+    const date = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+    document.getElementById('clock-time').textContent = t;
+    document.getElementById('clock-date').textContent = date;
+    syncClockMenu();
+  }
+  function syncClockMenu() {
+    document.querySelectorAll('.clock-menu-item').forEach((btn) => {
+      const on = (btn.getAttribute('data-fmt') === '24') === use24h;
+      btn.classList.toggle('active', on);
+    });
+  }
+  function setClockFormat(is24) {
+    use24h = !!is24;
+    localStorage.setItem('lumina-clock-24h', use24h ? '1' : '0');
+    document.getElementById('clock-menu').classList.add('hidden');
+    document.getElementById('btn-clock').setAttribute('aria-expanded', 'false');
+    updateClock();
+    toast(use24h ? '已切換為 24 小時制' : '已切換為 12 小時制');
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  const clockBtn = document.getElementById('btn-clock');
+  const clockMenu = document.getElementById('clock-menu');
+  clockBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = clockMenu.classList.toggle('hidden') === false;
+    clockBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  clockMenu.addEventListener('click', (e) => e.stopPropagation());
+  document.querySelectorAll('.clock-menu-item').forEach((btn) => {
+    btn.addEventListener('click', () => setClockFormat(btn.getAttribute('data-fmt') === '24'));
+  });
+  document.addEventListener('click', () => {
+    clockMenu.classList.add('hidden');
+    clockBtn.setAttribute('aria-expanded', 'false');
+    closeQuickPanel();
+  });
+
+  // ---- 快速設定（系統匣）----
+  const qsState = {
+    wifi: localStorage.getItem('lumina-qs-wifi') !== '0',
+    bt: localStorage.getItem('lumina-qs-bt') !== '0',
+    airplane: localStorage.getItem('lumina-qs-airplane') === '1',
+    powersave: localStorage.getItem('lumina-qs-powersave') !== '0',
+    night: localStorage.getItem('lumina-qs-night') === '1',
+    a11y: localStorage.getItem('lumina-qs-a11y') === '1',
+    brightness: Number(localStorage.getItem('lumina-qs-brightness') || 85),
+    volume: Number(localStorage.getItem('lumina-qs-volume') || 70),
+  };
+
+  const qsBtn = document.getElementById('btn-quick');
+  const qsPanel = document.getElementById('quick-panel');
+
+  function closeQuickPanel() {
+    if (!qsPanel) return;
+    qsPanel.classList.add('hidden');
+    qsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyBrightness(v) {
+    const veil = document.getElementById('brightness-veil');
+    // 100% = 全亮；越低遮罩越暗
+    veil.style.opacity = String(Math.max(0, (100 - v) / 130));
+  }
+
+  function applyNight(on) {
+    document.body.classList.toggle('night-light', !!on);
+  }
+
+  function syncQsTiles() {
+    const tiles = {
+      wifi: document.getElementById('qs-wifi'),
+      bt: document.getElementById('qs-bt'),
+      airplane: document.getElementById('qs-airplane'),
+      powersave: document.getElementById('qs-powersave'),
+      night: document.getElementById('qs-night'),
+      a11y: document.getElementById('qs-a11y'),
+    };
+    const wifiOn = qsState.wifi && !qsState.airplane;
+    const btOn = qsState.bt && !qsState.airplane;
+    tiles.wifi.classList.toggle('on', wifiOn);
+    tiles.bt.classList.toggle('on', btOn);
+    tiles.airplane.classList.toggle('on', qsState.airplane);
+    tiles.powersave.classList.toggle('on', qsState.powersave);
+    tiles.night.classList.toggle('on', qsState.night);
+    tiles.a11y.classList.toggle('on', qsState.a11y);
+    document.getElementById('qs-wifi-label').textContent = wifiOn ? 'vhome' : 'Wi‑Fi 關閉';
+    document.getElementById('qs-bt-label').textContent = btOn ? 'LOGI M240' : '藍牙';
+    if (typeof syncTrayNetwork === 'function') syncTrayNetwork();
+  }
+
+  function saveQs() {
+    localStorage.setItem('lumina-qs-wifi', qsState.wifi ? '1' : '0');
+    localStorage.setItem('lumina-qs-bt', qsState.bt ? '1' : '0');
+    localStorage.setItem('lumina-qs-airplane', qsState.airplane ? '1' : '0');
+    localStorage.setItem('lumina-qs-powersave', qsState.powersave ? '1' : '0');
+    localStorage.setItem('lumina-qs-night', qsState.night ? '1' : '0');
+    localStorage.setItem('lumina-qs-a11y', qsState.a11y ? '1' : '0');
+    localStorage.setItem('lumina-qs-brightness', String(qsState.brightness));
+    localStorage.setItem('lumina-qs-volume', String(qsState.volume));
+  }
+
+  qsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clockMenu.classList.add('hidden');
+    const open = qsPanel.classList.toggle('hidden') === false;
+    qsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      LuminaIcons.injectAll(qsPanel);
+      syncQsTiles();
+    }
+  });
+  qsPanel.addEventListener('click', (e) => e.stopPropagation());
+
+  qsPanel.querySelectorAll('[data-toggle]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      // Wi‑Fi／藍牙／協助工具：開啟對應設定頁（箭頭或整塊）
+      if (e.target.closest('.qs-arrow')) return;
+      const key = btn.getAttribute('data-toggle');
+      if (key === 'wifi') {
+        closeQuickPanel();
+        openSettings('network');
+        return;
+      }
+      if (key === 'bt') {
+        closeQuickPanel();
+        openSettings('bluetooth');
+        return;
+      }
+      if (key === 'a11y') {
+        closeQuickPanel();
+        openSettings('a11y');
+        return;
+      }
+      if (key === 'airplane') {
+        qsState.airplane = !qsState.airplane;
+        if (qsState.airplane) {
+          qsState.wifi = false;
+          qsState.bt = false;
+        }
+      } else if (key === 'powersave') {
+        qsState.powersave = !qsState.powersave;
+      } else if (key === 'night') {
+        qsState.night = !qsState.night;
+        applyNight(qsState.night);
+      }
+      saveQs();
+      syncQsTiles();
+    });
+  });
+
+  const br = document.getElementById('qs-brightness');
+  const vol = document.getElementById('qs-volume');
+  br.value = String(qsState.brightness);
+  vol.value = String(qsState.volume);
+  applyBrightness(qsState.brightness);
+  applyNight(qsState.night);
+  syncQsTiles();
+
+  br.addEventListener('input', () => {
+    qsState.brightness = Number(br.value);
+    applyBrightness(qsState.brightness);
+    saveQs();
+  });
+  vol.addEventListener('input', () => {
+    qsState.volume = Number(vol.value);
+    saveQs();
+  });
+
+  document.getElementById('qs-settings').addEventListener('click', () => {
+    closeQuickPanel();
+    openSettings('home');
+  });
+
+  function setLinkIcon(name) {
+    const el = document.getElementById('icon-link');
+    el.setAttribute('data-icon', name);
+    el.innerHTML = LuminaIcons.svg(name, 'icon-sm');
+  }
+
+  function setTrayWifiIcon(offline) {
+    const el = document.getElementById('tray-wifi');
+    if (!el) return;
+    const name = offline ? 'wifi_off' : 'wifi';
+    el.setAttribute('data-icon', name);
+    el.innerHTML = LuminaIcons.svg(name, 'icon-sm');
+    el.title = offline ? '無網路連線' : '已連線';
+  }
+
+  function syncTrayNetwork() {
+    // 無瀏覽器網路、主機離線、或 Wi‑Fi／飛航關閉 → 顯示切斷圖示
+    const wifiOn = qsState.wifi && !qsState.airplane;
+    const offline = !navigator.onLine || !online || !wifiOn;
+    setTrayWifiIcon(offline);
+  }
+
+  function setOnline(v) {
+    online = v;
+    const link = document.getElementById('st-link');
+    if (v) {
+      link.textContent = '連線中'; link.className = 'text-primary';
+      setLinkIcon('cloud_done');
+    } else {
+      link.textContent = '離線'; link.className = 'text-error';
+      setLinkIcon('cloud_off');
+    }
+    syncTrayNetwork();
+  }
+
+  window.addEventListener('online', syncTrayNetwork);
+  window.addEventListener('offline', syncTrayNetwork);
+  syncTrayNetwork();
+
+  function applyStatus(data) {
+    document.getElementById('st-host').textContent = data.hostname || '—';
+    document.getElementById('st-cpu').textContent = `${Number(data.cpu_percent || 0).toFixed(0)}%`;
+    document.getElementById('st-ram').textContent = `${Number(data.ram_percent || 0).toFixed(0)}%`;
+    const temp = data.temp_c;
+    document.getElementById('st-temp').textContent = typeof temp === 'number' ? `${temp.toFixed(0)}°C` : '—';
+  }
+
+  function connectWs() {
+    try { if (ws) ws.close(); } catch (_) {}
+    ws = new WebSocket(WS_URL);
+    ws.onopen = () => setOnline(true);
+    ws.onclose = () => { setOnline(false); clearTimeout(reconnectTimer); reconnectTimer = setTimeout(connectWs, 3000); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+    ws.onmessage = (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        if (data.type === 'status') applyStatus(data);
+        if (data.type === 'exec_result') toast((data.ok ? '✓ ' : '✗ ') + (data.stdout || data.stderr || '').slice(0, 120));
+        if (data.type === 'power_result') toast(data.message || '電源指令已送出');
+      } catch (_) {}
+    };
+  }
+  connectWs();
+
+  function send(payload) {
+    if (!ws || ws.readyState !== 1) { toast('尚未連線主機'); return; }
+    ws.send(JSON.stringify(payload));
+  }
+
+  const startMenu = document.getElementById('start-menu');
+  document.getElementById('btn-start').addEventListener('click', (e) => { e.stopPropagation(); startMenu.classList.toggle('open'); });
+  document.addEventListener('click', () => startMenu.classList.remove('open'));
+  startMenu.addEventListener('click', (e) => e.stopPropagation());
+
+  // ---- 台灣天氣（左側）----
+  let weatherCounty = localStorage.getItem('lumina-weather-county') || '臺北市';
+  let weatherTimer = null;
+
+  function setWeatherIcon(name) {
+    const el = document.getElementById('weather-icon');
+    el.setAttribute('data-icon', name || 'light_mode');
+    el.innerHTML = LuminaIcons.svg(name || 'light_mode', 'icon-md');
+  }
+
+  async function refreshWeather() {
+    const sub = document.getElementById('weather-sub');
+    try {
+      const res = await fetch('/api/weather?county=' + encodeURIComponent(weatherCounty));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || '天氣失敗');
+      const temp = (typeof data.temp_c === 'number') ? `${Math.round(data.temp_c)}°` : '';
+      sub.textContent = `${data.county.replace(/[縣市]$/, '')} ${data.summary}${temp ? ' ' + temp : ''}`.trim();
+      setWeatherIcon(data.icon || 'light_mode');
+    } catch (err) {
+      sub.textContent = '天氣暫時無法取得';
+    }
+  }
+
+  document.getElementById('btn-status').addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeQuickPanel();
+    openSettings('time');
+  });
+  document.getElementById('btn-weather-icon').addEventListener('click', (e) => e.stopPropagation());
+
+  refreshWeather();
+  weatherTimer = setInterval(refreshWeather, 30 * 60 * 1000);
+
+  let currentApp = null;
+
+  function setAppSlotActive(app, on) {
+    document.querySelectorAll('.app-slot[data-app]').forEach((slot) => {
+      const name = slot.getAttribute('data-app');
+      const active = !!(on && name === app);
+      slot.classList.toggle('is-open', active);
+      const dot = slot.querySelector('.active-dot');
+      if (dot && name === 'settings') {
+        dot.classList.toggle('hidden', !active);
+        dot.classList.toggle('dim', !active);
+      }
+    });
+  }
+
+  function openAppFrame(url, appName) {
+    const layer = document.getElementById('app-layer');
+    const frame = document.getElementById('app-frame');
+    frame.src = url;
+    layer.classList.remove('hidden');
+    layer.setAttribute('aria-hidden', 'false');
+    currentApp = appName || null;
+    setAppSlotActive(currentApp, true);
+  }
+
+  function openSettings(section, opts) {
+    const sec = section || 'home';
+    const layer = document.getElementById('app-layer');
+    const alreadyOpen = currentApp === 'settings' && layer && !layer.classList.contains('hidden');
+    // 工作列設定鈕：已開啟則關閉；其他入口改切換分頁
+    if (alreadyOpen && opts && opts.toggle) {
+      closeFiles();
+      return;
+    }
+    openAppFrame('../settings/index.html?embedded=1&section=' + encodeURIComponent(sec), 'settings');
+  }
+
+  function openFiles(query) {
+    let url = '../files/index.html?embedded=1';
+    if (query) url += '&q=' + encodeURIComponent(query);
+    openAppFrame(url, 'files');
+  }
+
+  function openCalendar() {
+    openAppFrame('../calendar/index.html?embedded=1', 'calendar');
+  }
+
+  function closeFiles() {
+    const layer = document.getElementById('app-layer');
+    const frame = document.getElementById('app-frame');
+    layer.classList.add('hidden');
+    layer.setAttribute('aria-hidden', 'true');
+    frame.src = 'about:blank';
+    setAppSlotActive(currentApp, false);
+    currentApp = null;
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (!ev.data || typeof ev.data !== 'object') return;
+    if (ev.data.type === 'lumina-close-files') closeFiles();
+    if (ev.data.type === 'lumina-minimize-files') closeFiles();
+    if (ev.data.type === 'lumina-close-calendar') closeFiles();
+    if (ev.data.type === 'lumina-close-settings') closeFiles();
+    if (ev.data.type === 'lumina-weather-county' && ev.data.county) {
+      weatherCounty = ev.data.county;
+      localStorage.setItem('lumina-weather-county', weatherCounty);
+      refreshWeather();
+    }
+    if (ev.data.type === 'lumina-qs-sync' && ev.data.key) {
+      const k = ev.data.key;
+      if (k === 'brightness') {
+        qsState.brightness = Number(ev.data.value);
+        const brEl = document.getElementById('qs-brightness');
+        if (brEl) brEl.value = String(qsState.brightness);
+        applyBrightness(qsState.brightness);
+        saveQs();
+        return;
+      }
+      if (k === 'volume') {
+        qsState.volume = Number(ev.data.value);
+        const volEl = document.getElementById('qs-volume');
+        if (volEl) volEl.value = String(qsState.volume);
+        saveQs();
+        return;
+      }
+      const v = !!ev.data.value;
+      if (k === 'wifi') qsState.wifi = v;
+      if (k === 'bt') qsState.bt = v;
+      if (k === 'airplane') qsState.airplane = v;
+      if (k === 'a11y') qsState.a11y = v;
+      if (k === 'powersave') qsState.powersave = v;
+      saveQs();
+      syncQsTiles();
+    }
+    if (ev.data.type === 'lumina-open-link' && ev.data.url) {
+      openLink(ev.data.url, ev.data.label);
+    }
+    if (ev.data.type === 'lumina-clock-24h') {
+      use24h = !!ev.data.value;
+      localStorage.setItem('lumina-clock-24h', use24h ? '1' : '0');
+      updateClock();
+    }
+  });
+
+  // 點遮罩／Esc／開始鍵：回到桌面（關掉檔案視窗）
+  document.getElementById('app-backdrop').addEventListener('click', closeFiles);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeFiles();
+  });
+  const _startBtn = document.getElementById('btn-start');
+  _startBtn.addEventListener('click', () => {
+    if (!document.getElementById('app-layer').classList.contains('hidden')) {
+      closeFiles();
+    }
+  });
+
+  document.getElementById('btn-notify').addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeQuickPanel();
+    openCalendar();
+  });
+
+  const DEFAULT_HOME = 'https://www.google.com';
+
+  // 網頁捷徑：新分頁開啟；kiosk／封鎖彈窗時改為本頁導向
+  function openLink(url, label) {
+    if (!url) return;
+    let target = String(url).trim();
+    if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
+    startMenu.classList.remove('open');
+    closeQuickPanel();
+    let win = null;
+    try {
+      win = window.open(target, '_blank', 'noopener');
+    } catch (_) { /* 由下方 fallback 處理 */ }
+    if (!win) {
+      toast((label || '網頁') + ' 於本視窗開啟');
+      window.top.location.href = target;
+      return;
+    }
+    toast('已開啟 ' + (label || target));
+  }
+
+  function openApp(name) {
+    startMenu.classList.remove('open');
+    if (name === 'files') { openFiles(); return; }
+    if (name === 'calendar') { openCalendar(); return; }
+    if (name === 'browser') {
+      openLink(localStorage.getItem('lumina-browser-home') || DEFAULT_HOME, '瀏覽器');
+      return;
+    }
+    if (name === 'monitor') { document.getElementById('status-card').classList.remove('hidden'); toast('已顯示主機監控面板'); return; }
+    if (name === 'terminal') {
+      const cmd = prompt('執行白名單指令（例如 uptime / df -h / free -h）', 'uptime');
+      if (cmd) send({ action: 'exec', cmd: cmd.trim() });
+      return;
+    }
+    if (name === 'settings') { openSettings('home', { toggle: true }); return; }
+    if (name === 'power') {
+      if (confirm('確定要重啟主機？')) { send({ action: 'power', option: 'reboot' }); return; }
+      if (confirm('確定要關閉主機？')) send({ action: 'power', option: 'shutdown' });
+    }
+  }
+  document.querySelectorAll('[data-app]').forEach((el) => el.addEventListener('click', () => openApp(el.getAttribute('data-app'))));
+  document.querySelectorAll('[data-link]').forEach((el) => el.addEventListener('click', () => {
+    openLink(el.getAttribute('data-link'), el.getAttribute('data-link-name'));
+  }));
+  document.getElementById('search-input').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const q = e.target.value.trim();
+    if (!q) return;
+    if (q.startsWith('!')) send({ action: 'exec', cmd: q.slice(1).trim() });
+    else openFiles(q);
+  });
+})();
+</script>
+</body>
+</html>

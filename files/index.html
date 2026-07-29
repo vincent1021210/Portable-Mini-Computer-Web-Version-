@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina 檔案管理員</title>
+<link rel="stylesheet" href="../shared/lumina.css?v=14">
+</head>
+<body class="files-shell">
+<!-- 永遠可見的回主頁連結（target=_top 可跳出 iframe） -->
+<div class="home-bar">
+  <a href="../desktop/index.html" target="_top">← 回到 Lumina 桌面主頁</a>
+</div>
+<div class="window" id="win">
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <span data-icon="folder_managed" data-size="icon-md"></span>
+      <span>Lumina 檔案管理員</span>
+    </div>
+    <div class="titlebar-controls">
+      <a class="btn-home" href="../desktop/index.html" target="_top" rel="noopener" id="btn-home" title="回到桌面">回到桌面</a>
+      <button class="btn-icon" type="button" id="btn-min" title="最小化"><span data-icon="remove" data-size="icon-sm"></span></button>
+      <button class="btn-icon" type="button" id="btn-max" title="最大化"><span data-icon="maximize" data-size="icon-sm"></span></button>
+      <button class="btn-icon danger" type="button" id="btn-close" title="關閉"><span data-icon="close" data-size="icon-sm"></span></button>
+    </div>
+  </div>
+
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn-icon" id="btn-back" type="button" title="上一層"><span data-icon="arrow_back" data-size="icon-sm"></span></button>
+      <button class="action-tab active" data-action="new" type="button">新建</button>
+      <button class="action-tab" data-action="copy" type="button">複製</button>
+      <button class="action-tab" data-action="paste" type="button">貼上</button>
+      <button class="action-tab" data-action="rename" type="button">重新命名</button>
+      <button class="action-tab" data-action="delete" type="button">刪除</button>
+      <button class="action-tab" data-action="download" type="button">從網路下載</button>
+    </div>
+    <div class="toolbar-right">
+      <div class="search-field">
+        <span data-icon="search" data-size="icon-sm"></span>
+        <input id="search" placeholder="搜尋此資料夾..." type="text">
+      </div>
+      <button class="btn-icon" id="btn-refresh" type="button" title="重新整理"><span data-icon="refresh"></span></button>
+      <button class="btn-icon" type="button" title="網格"><span data-icon="grid_view"></span></button>
+    </div>
+  </header>
+
+  <div class="body-row">
+    <aside class="sidebar">
+      <h2>導覽</h2>
+      <p class="hint">快速存取</p>
+      <nav id="sidebar"></nav>
+    </aside>
+    <main class="content">
+      <h1 id="page-title">文件</h1>
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="file-grid" id="file-grid"></div>
+      <div id="empty" class="empty-msg hidden">此資料夾是空的</div>
+      <div id="error" class="error-msg hidden"></div>
+    </main>
+  </div>
+  <footer class="files-statusbar" id="files-statusbar">
+    <span class="sb-left" id="sb-count">0 個項目</span>
+    <span class="sb-right">
+      <span class="sb-chip" title="此裝置記憶體（RAM）">
+        <span data-icon="memory" data-size="icon-sm"></span>
+        <span id="sb-ram">記憶體 —</span>
+      </span>
+      <span class="sb-chip" title="檔案沙箱磁碟空間">
+        <span data-icon="folder" data-size="icon-sm"></span>
+        <span id="sb-disk">儲存空間 —</span>
+      </span>
+    </span>
+  </footer>
+</div>
+
+<div id="download-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span>從網路下載到此裝置</span>
+      <button class="btn-icon" type="button" id="dl-close"><span data-icon="close" data-size="icon-sm"></span></button>
+    </div>
+    <div class="modal-body">
+      <label class="dl-label" for="dl-url">檔案網址（http / https）</label>
+      <input id="dl-url" class="dl-input" type="url" placeholder="https://example.com/file.pdf" autocomplete="off">
+      <label class="dl-label" for="dl-name">另存新檔名（可留空）</label>
+      <input id="dl-name" class="dl-input" type="text" placeholder="自動使用原始檔名" autocomplete="off">
+      <p class="dl-hint">
+        會由主機下載並存到 <b>Downloads</b> 資料夾。請先在瀏覽器找到檔案的「直接下載網址」再貼上，
+        需要登入或有防機器人驗證的連結無法下載。
+      </p>
+      <div class="dl-actions">
+        <button type="button" class="dl-btn" id="dl-cancel">取消</button>
+        <button type="button" class="dl-btn primary" id="dl-start">開始下載</button>
+      </div>
+      <div id="dl-progress" class="dl-progress hidden">
+        <div class="dl-progress-text" id="dl-progress-text">準備中…</div>
+        <div class="dl-progress-bar"><i id="dl-progress-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="preview-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="preview-title">預覽</span>
+      <button class="btn-icon" type="button" id="preview-close"><span data-icon="close" data-size="icon-sm"></span></button>
+    </div>
+    <div class="modal-body" id="preview-body"></div>
+  </div>
+</div>
+
+<script src="../shared/demo-api.js"></script>
+<script src="../shared/icons.js?v=14"></script>
+<script>
+LuminaIcons.injectAll();
+(() => {
+  const params = new URLSearchParams(location.search);
+  const embedded = params.get('embedded') === '1' || window.parent !== window;
+  if (embedded) document.body.classList.add('files-embedded');
+
+  function goDesktop() {
+    // 一定跳出 iframe／分頁，載入主頁（不依賴 postMessage）
+    try {
+      window.top.location.assign('/desktop/');
+    } catch (_) {
+      window.location.assign('/desktop/');
+    }
+  }
+
+  function closeWindow() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'lumina-close-files' }, '*');
+      }
+    } catch (_) {}
+    // 50ms 後若仍在檔案頁，強制頂層導向桌面
+    setTimeout(() => {
+      try {
+        const path = window.top.location.pathname || '';
+        if (path.indexOf('/files') === 0 || path.indexOf('/desktop') !== 0) {
+          goDesktop();
+        }
+      } catch (_) {
+        goDesktop();
+      }
+    }, 50);
+  }
+
+  let currentPath = params.get('path') || '';
+  let selected = null;
+  let selectedName = null;
+  let selectedIsDir = false;
+  let clipboard = null;
+  let entriesCache = [];
+
+  const NAV = [
+    { id: 'home', label: '常用', icon: 'home', path: '' },
+    { id: 'desktop', label: '桌面', icon: 'desktop_windows', path: 'Desktop', pin: true },
+    { id: 'docs', label: '文件', icon: 'description', path: 'Documents', pin: true },
+    { id: 'downloads', label: '下載', icon: 'download', path: 'Downloads', pin: true },
+    { id: 'pictures', label: '圖片', icon: 'image', path: 'Pictures', pin: true },
+    { id: 'music', label: '音樂', icon: 'music_note', path: 'Music', pin: true },
+    { id: 'videos', label: '影片', icon: 'movie', path: 'Videos', pin: true },
+  ];
+
+  function iconName(entry) {
+    if (entry.is_dir) {
+      if (/photo|圖|image|pic/i.test(entry.name)) return 'photo_library';
+      if (/share|專案|project/i.test(entry.name)) return 'folder_shared';
+      return 'folder';
+    }
+    const n = entry.name.toLowerCase();
+    if (n.endsWith('.pdf')) return 'picture_as_pdf';
+    if (/\.(xlsx?|csv)$/.test(n)) return 'table_chart';
+    if (/\.(png|jpe?g|gif|webp|bmp)$/.test(n)) return 'image';
+    if (/\.(mp3|wav|flac)$/.test(n)) return 'music_note';
+    if (/\.(mp4|mkv|mov)$/.test(n)) return 'movie';
+    if (/\.(txt|md|log|json|py|js|css|html|sh)$/.test(n)) return 'description';
+    return 'draft';
+  }
+
+  function colorClass(name) {
+    if (name === 'picture_as_pdf') return 'text-error';
+    if (name === 'table_chart' || name === 'music_note') return 'text-primary';
+    return 'text-primary';
+  }
+
+  function renderSidebar() {
+    const nav = document.getElementById('sidebar');
+    nav.innerHTML = NAV.map((item, i) => {
+      const active = (currentPath === item.path) || (!currentPath && item.id === 'home');
+      const pin = item.pin ? LuminaIcons.svg('push_pin', 'icon-sm') : '';
+      const sep = i === 1 ? '<div class="nav-sep"></div>' : '';
+      return `${sep}<button type="button" class="nav-item ${active ? 'active' : ''}" data-path="${item.path}">
+        <span class="left">${LuminaIcons.svg(item.icon, 'icon-sm')}<span>${item.label}</span></span>${pin}
+      </button>`;
+    }).join('');
+    nav.querySelectorAll('[data-path]').forEach((a) => {
+      a.addEventListener('click', () => navigate(a.getAttribute('data-path')));
+    });
+  }
+
+  function updateBreadcrumb(label) {
+    document.getElementById('page-title').textContent = label || '常用';
+    const parts = (currentPath || '').split('/').filter(Boolean);
+    let html = `<button type="button" data-goto="">本機</button>`;
+    let acc = '';
+    parts.forEach((p, i) => {
+      acc = acc ? `${acc}/${p}` : p;
+      html += LuminaIcons.svg('chevron_right', 'icon-sm');
+      html += i === parts.length - 1
+        ? `<span class="here">${p}</span>`
+        : `<button type="button" data-goto="${acc}">${p}</button>`;
+    });
+    const bc = document.getElementById('breadcrumb');
+    bc.innerHTML = html;
+    bc.querySelectorAll('[data-goto]').forEach((el) => {
+      el.addEventListener('click', () => navigate(el.getAttribute('data-goto')));
+    });
+  }
+
+  function renderGrid(entries) {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    const filtered = q ? entries.filter((e) => e.name.toLowerCase().includes(q)) : entries;
+    const grid = document.getElementById('file-grid');
+    const empty = document.getElementById('empty');
+    document.getElementById('error').classList.add('hidden');
+    const countEl = document.getElementById('sb-count');
+    if (countEl) countEl.textContent = filtered.length + ' 個項目';
+    if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+    grid.innerHTML = filtered.map((entry) => {
+      const ic = iconName(entry);
+      const thumbCls = entry.is_dir ? '' : 'file';
+      const isImg = !entry.is_dir && /\.(png|jpe?g|gif|webp|bmp)$/i.test(entry.name);
+      const thumbInner = isImg
+        ? `<img src="/api/files/raw?path=${encodeURIComponent(entry.rel_path)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:LuminaIcons.svg('${ic}','icon-2xl')}))">`
+        : LuminaIcons.svg(ic, 'icon-2xl ' + colorClass(ic));
+      return `<button type="button" class="file-item" data-name="${entry.name.replace(/"/g, '&quot;')}" data-dir="${entry.is_dir ? 1 : 0}" data-path="${entry.rel_path}">
+        <div class="file-thumb ${thumbCls}">${thumbInner}</div>
+        <span class="file-name">${entry.name}</span>
+      </button>`;
+    }).join('');
+
+    grid.querySelectorAll('.file-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        selected = el.getAttribute('data-path');
+        selectedName = el.getAttribute('data-name');
+        selectedIsDir = el.getAttribute('data-dir') === '1';
+        grid.querySelectorAll('.file-item').forEach((x) => x.classList.remove('selected'));
+        el.classList.add('selected');
+      });
+      el.addEventListener('dblclick', () => {
+        if (el.getAttribute('data-dir') === '1') navigate(el.getAttribute('data-path'));
+        else openPreview(el.getAttribute('data-path'), el.getAttribute('data-name'));
+      });
+    });
+  }
+
+  function fmtGb(n) {
+    if (typeof n !== 'number' || Number.isNaN(n)) return '—';
+    if (n >= 100) return Math.round(n) + ' GB';
+    return n.toFixed(1) + ' GB';
+  }
+
+  async function refreshDeviceMemory() {
+    const ramEl = document.getElementById('sb-ram');
+    const diskEl = document.getElementById('sb-disk');
+    try {
+      const res = await fetch('/status');
+      const data = await res.json();
+      if (!res.ok) throw new Error('status failed');
+      if (ramEl) {
+        ramEl.innerHTML =
+          `記憶體 ${fmtGb(data.ram_used_gb)} / ${fmtGb(data.ram_total_gb)}` +
+          (typeof data.ram_percent === 'number'
+            ? `<span class="sb-meter" title="${data.ram_percent}%"><i style="width:${Math.min(100, data.ram_percent)}%"></i></span>`
+            : '');
+      }
+      if (diskEl) {
+        if (typeof data.disk_total_gb === 'number') {
+          diskEl.innerHTML =
+            `儲存 ${fmtGb(data.disk_free_gb)} 可用，共 ${fmtGb(data.disk_total_gb)}` +
+            (typeof data.disk_percent === 'number'
+              ? `<span class="sb-meter" title="已使用 ${data.disk_percent}%"><i style="width:${Math.min(100, data.disk_percent)}%"></i></span>`
+              : '');
+        } else {
+          diskEl.textContent = '儲存空間 —';
+        }
+      }
+    } catch (_) {
+      if (ramEl) ramEl.textContent = '記憶體 —';
+      if (diskEl) diskEl.textContent = '儲存空間 —';
+    }
+  }
+
+  async function load() {
+    LuminaIcons.injectAll(document.querySelector('.toolbar'));
+    LuminaIcons.injectAll(document.getElementById('files-statusbar'));
+    renderSidebar();
+    const navItem = NAV.find((n) => n.path === currentPath);
+    updateBreadcrumb(navItem ? navItem.label : (currentPath.split('/').pop() || '常用'));
+    try {
+      const res = await fetch('/api/files?path=' + encodeURIComponent(currentPath));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || '讀取失敗');
+      entriesCache = data.entries || [];
+      currentPath = data.path || currentPath;
+      selected = null; selectedName = null;
+      renderGrid(entriesCache);
+    } catch (err) {
+      document.getElementById('file-grid').innerHTML = '';
+      const error = document.getElementById('error');
+      error.textContent = String(err.message || err);
+      error.classList.remove('hidden');
+      const countEl = document.getElementById('sb-count');
+      if (countEl) countEl.textContent = '0 個項目';
+    }
+    refreshDeviceMemory();
+  }
+
+  function navigate(path) {
+    currentPath = path || '';
+    history.replaceState(null, '', '?path=' + encodeURIComponent(currentPath));
+    load();
+  }
+
+  async function openPreview(path, name) {
+    const modal = document.getElementById('preview-modal');
+    const body = document.getElementById('preview-body');
+    document.getElementById('preview-title').textContent = name;
+    body.innerHTML = '載入中…';
+    modal.classList.remove('hidden');
+    try {
+      const res = await fetch('/api/files/preview?path=' + encodeURIComponent(path));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || '無法預覽');
+      if (data.kind === 'image') {
+        body.innerHTML = `<img src="/api/files/raw?path=${encodeURIComponent(path)}" alt="">`;
+      } else if (data.kind === 'text') {
+        body.innerHTML = `<pre></pre>`;
+        body.querySelector('pre').textContent = data.content || '';
+      } else {
+        body.innerHTML = `<p>${data.message || '此類型不支援預覽'}</p>
+          <p><a href="/api/files/raw?path=${encodeURIComponent(path)}" download>下載檔案</a></p>`;
+      }
+    } catch (err) {
+      body.textContent = String(err.message || err);
+    }
+  }
+
+  document.getElementById('preview-close').addEventListener('click', () => {
+    document.getElementById('preview-modal').classList.add('hidden');
+  });
+  document.getElementById('preview-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'preview-modal') e.target.classList.add('hidden');
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    if (!currentPath) return;
+    const parts = currentPath.split('/').filter(Boolean);
+    parts.pop();
+    navigate(parts.join('/'));
+  });
+  document.getElementById('btn-refresh').addEventListener('click', load);
+  document.getElementById('search').addEventListener('input', () => renderGrid(entriesCache));
+  document.getElementById('btn-max').addEventListener('click', () => {
+    if (embedded && window.parent !== window) {
+      // 內嵌時最大化＝暫時改為全螢幕比例（由父層 CSS 控制）；此處改 padding
+      document.body.classList.toggle('files-shell');
+      return;
+    }
+    document.body.classList.toggle('files-shell');
+    document.body.style.padding = document.body.style.padding === '0px' ? '' : '0px';
+  });
+  document.getElementById('btn-home').addEventListener('click', (e) => {
+    // 不攔截：交給 <a target="_top"> 直接跳出到桌面
+    e.stopPropagation();
+  });
+  document.getElementById('btn-min').addEventListener('click', goDesktop);
+  document.getElementById('btn-close').addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    goDesktop();
+  });
+  document.querySelector('.titlebar').addEventListener('dblclick', goDesktop);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const dl = document.getElementById('download-modal');
+    const pv = document.getElementById('preview-modal');
+    if (dl && !dl.classList.contains('hidden')) { dl.classList.add('hidden'); return; }
+    if (pv && !pv.classList.contains('hidden')) { pv.classList.add('hidden'); return; }
+    goDesktop();
+  });
+
+  async function apiPost(url, payload) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || '操作失敗');
+    return data;
+  }
+
+  // ---- 從網路下載 ----
+  const dlModal = document.getElementById('download-modal');
+  let dlPollTimer = null;
+
+  function fmtBytes(n) {
+    if (!n) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let i = 0, v = n;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
+    return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+  }
+
+  function openDownloadDialog() {
+    dlModal.classList.remove('hidden');
+    document.getElementById('dl-progress').classList.add('hidden');
+    document.getElementById('dl-url').focus();
+  }
+
+  function closeDownloadDialog() {
+    dlModal.classList.add('hidden');
+    clearTimeout(dlPollTimer);
+  }
+
+  function pollDownload(jobId) {
+    const wrap = document.getElementById('dl-progress');
+    const text = document.getElementById('dl-progress-text');
+    const fill = document.getElementById('dl-progress-fill');
+    wrap.classList.remove('hidden');
+
+    const tick = async () => {
+      try {
+        const res = await fetch('/api/files/download/' + jobId);
+        const job = await res.json();
+        if (!res.ok) throw new Error(job.detail || '查詢失敗');
+        const got = job.downloaded_bytes || 0;
+        const total = job.total_bytes || 0;
+        const pct = total ? Math.min(100, Math.round((got / total) * 100)) : 0;
+        fill.style.width = (total ? pct : 100) + '%';
+        fill.classList.toggle('indeterminate', !total && job.status === 'downloading');
+
+        if (job.status === 'downloading') {
+          text.textContent = `${job.name || '下載中'} — ${fmtBytes(got)}${total ? ` / ${fmtBytes(total)}（${pct}%）` : ''}`;
+          dlPollTimer = setTimeout(tick, 600);
+          return;
+        }
+        if (job.status === 'done') {
+          text.textContent = `已完成：${job.name}（${fmtBytes(got)}）已存到 Downloads`;
+          document.getElementById('dl-url').value = '';
+          document.getElementById('dl-name').value = '';
+          load();
+          return;
+        }
+        text.textContent = '下載失敗：' + (job.error || '未知錯誤');
+        fill.style.width = '0%';
+      } catch (err) {
+        text.textContent = '下載失敗：' + String(err.message || err);
+      }
+    };
+    tick();
+  }
+
+  async function startDownload() {
+    const url = document.getElementById('dl-url').value.trim();
+    const filename = document.getElementById('dl-name').value.trim();
+    if (!url) { alert('請輸入檔案網址'); return; }
+    try {
+      const data = await apiPost('/api/files/download', {
+        url,
+        dest_dir: 'Downloads',
+        filename: filename || null,
+      });
+      pollDownload(data.job.id);
+    } catch (err) {
+      alert(String(err.message || err));
+    }
+  }
+
+  document.getElementById('dl-start').addEventListener('click', startDownload);
+  document.getElementById('dl-cancel').addEventListener('click', closeDownloadDialog);
+  document.getElementById('dl-close').addEventListener('click', closeDownloadDialog);
+  document.getElementById('dl-url').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') startDownload();
+  });
+  dlModal.addEventListener('click', (e) => {
+    if (e.target === dlModal) closeDownloadDialog();
+  });
+
+  document.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const action = btn.getAttribute('data-action');
+      try {
+        if (action === 'download') {
+          openDownloadDialog();
+        } else if (action === 'new') {
+          const name = prompt('新建資料夾名稱');
+          if (!name) return;
+          await apiPost('/api/files/mkdir', { path: currentPath, name });
+          load();
+        } else if (action === 'copy') {
+          if (!selected) { alert('請先選取項目'); return; }
+          clipboard = selected;
+        } else if (action === 'paste') {
+          if (!clipboard) { alert('剪貼簿是空的'); return; }
+          await apiPost('/api/files/copy', { src: clipboard, dest_dir: currentPath });
+          load();
+        } else if (action === 'rename') {
+          if (!selected) { alert('請先選取項目'); return; }
+          const name = prompt('新名稱', selectedName || '');
+          if (!name || name === selectedName) return;
+          await apiPost('/api/files/rename', { path: selected, new_name: name });
+          load();
+        } else if (action === 'delete') {
+          if (!selected) { alert('請先選取項目'); return; }
+          if (!confirm(`確定刪除「${selectedName}」？${selectedIsDir ? '（資料夾將整棵刪除）' : ''}`)) return;
+          await apiPost('/api/files/delete', { path: selected });
+          load();
+        }
+      } catch (err) {
+        alert(String(err.message || err));
+      }
+    });
+  });
+
+  const q = params.get('q');
+  if (q) document.getElementById('search').value = q;
+  load();
+  setInterval(refreshDeviceMemory, 15000);
+})();
+</script>
+</body>
+</html>
