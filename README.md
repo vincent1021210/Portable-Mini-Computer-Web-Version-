@@ -24,7 +24,7 @@
 python -m http.server 5500 --directory .
 ```
 
-開啟 http://127.0.0.1:5500/
+開啟 http://127.0.0.1:5500/ 會直接進入 Lumina 桌面。
 
 ## GitHub Pages
 
