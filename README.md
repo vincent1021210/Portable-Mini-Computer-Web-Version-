@@ -28,4 +28,11 @@ python -m http.server 5500 --directory .
 
 ## GitHub Pages
 
-Settings → Pages → Source 選 **GitHub Actions**，推送 `main` 後自動發佈。
+1. 開啟倉庫 → **Settings** → **Pages**
+2. **Build and deployment → Source** 選 **GitHub Actions**
+3. 到 **Actions** 分頁，若 workflow 在等待授權，點 **I understand my workflows, go ahead and enable them**
+4. 手動跑一次 **Deploy GitHub Pages**（或再 push 一次）
+5. 約 1～2 分鐘後開啟：
+
+https://vincent1021210.github.io/Portable-Mini-Computer-Web-Version-/
+
